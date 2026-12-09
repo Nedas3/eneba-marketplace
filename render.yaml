@@ -1,0 +1,35 @@
+# Render Blueprint: the Laravel API as a free Docker web service.
+# Secrets (sync: false) are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: eneba-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_KEY          # output of: php artisan key:generate --show
+        sync: false
+      - key: DB_URL           # Neon connection string (direct, not pooled)
+        sync: false
+      - key: FRONTEND_URL     # Vercel URL, e.g. https://eneba-marketplace.vercel.app
+        sync: false
+      - key: APP_NAME
+        value: Eneba Marketplace
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: array
+      - key: CACHE_STORE
+        value: database

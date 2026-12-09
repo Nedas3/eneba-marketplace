@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Placeholder values for Phase 1 — replaced with the real
+ * eneba.com colors, font and spacing in Phase 3 (taken via browser devtools).
+ */
+@theme {
+  --color-page: #2a0a4a;
+  --color-surface: #3b1366;
+  --color-accent: #fad02c;
+  --color-text: #ffffff;
+  --color-muted: #c6b8d8;
+  --font-sans: system-ui, sans-serif;
+}
+
+body {
+  @apply bg-page text-text font-sans antialiased;
+}
