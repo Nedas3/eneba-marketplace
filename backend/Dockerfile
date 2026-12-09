@@ -1,10 +1,11 @@
 # Laravel API image for Render (free web service).
 FROM php:8.6-apache
 
-# System libs + PHP extensions: pdo_pgsql for Postgres, opcache for speed.
+# System libs + PHP extensions: pdo_pgsql for Postgres.
+# (OPcache is built into PHP since 8.5, so it is not installed separately.)
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpq-dev unzip \
- && docker-php-ext-install pdo_pgsql opcache \
+ && docker-php-ext-install pdo_pgsql \
  && a2enmod rewrite \
  && rm -rf /var/lib/apt/lists/*
 
