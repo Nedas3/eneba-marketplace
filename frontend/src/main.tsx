@@ -7,6 +7,7 @@ import '@fontsource/metropolis/400.css'
 import '@fontsource/metropolis/500.css'
 import '@fontsource/metropolis/700.css'
 import './index.css'
+import { AuthProvider } from './lib/AuthProvider'
 import { router } from './router'
 
 const queryClient = new QueryClient({
@@ -16,7 +17,9 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 )

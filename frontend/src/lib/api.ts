@@ -1,5 +1,11 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 
+/** Laravel error body: { message, errors?: { field: [messages] } } */
+interface ErrorBody {
+  message?: string
+  errors?: Record<string, string[]>
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly body: unknown
@@ -9,18 +15,60 @@ export class ApiError extends Error {
     this.status = status
     this.body = body
   }
+
+  /** The server's own message ("Too many login attempts…"), if it sent one. */
+  get serverMessage(): string | null {
+    return (this.body as ErrorBody | null)?.message ?? null
+  }
+
+  /** First validation message per field, from a 422 response. */
+  get fieldErrors(): Record<string, string> {
+    const errors = (this.body as ErrorBody | null)?.errors ?? {}
+    return Object.fromEntries(Object.entries(errors).map(([field, messages]) => [field, messages[0] ?? '']))
+  }
 }
 
-/** Fetch JSON from the Laravel API. Throws ApiError on non-2xx responses. */
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+/** Login token sent as "Authorization: Bearer …" (set by AuthProvider). */
+let authToken: string | null = null
+let onUnauthorized: (() => void) | null = null
+
+export function setAuthToken(token: string | null): void {
+  authToken = token
+}
+
+/** Called when a request sent with a token gets 401 (token expired or revoked). */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+}
+
+/** Call the Laravel API. Throws ApiError on non-2xx responses. */
+export async function apiRequest<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (authToken) headers.Authorization = `Bearer ${authToken}`
+
   const response = await fetch(`${API_URL}/api${path}`, {
-    ...init,
-    headers: { Accept: 'application/json', ...init?.headers },
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
   })
-  const body: unknown = await response.json().catch(() => null)
+  const data: unknown = response.status === 204 ? null : await response.json().catch(() => null)
 
   if (!response.ok) {
-    throw new ApiError(response.status, body)
+    if (response.status === 401 && authToken) onUnauthorized?.()
+    throw new ApiError(response.status, data)
   }
-  return body as T
+  return data as T
+}
+
+/** GET shortcut used by the catalog hooks. */
+export function apiGet<T>(path: string, init?: { signal?: AbortSignal }): Promise<T> {
+  return apiRequest<T>(path, { signal: init?.signal })
 }

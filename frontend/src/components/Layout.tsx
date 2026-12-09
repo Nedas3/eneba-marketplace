@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Container } from './Container'
 import { SearchBox } from './SearchBox'
+import { AccountNav } from './auth/AccountNav'
 
 export function Layout() {
   return (
@@ -21,6 +22,9 @@ export function Layout() {
           </NavLink>
           <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xl sm:flex-1">
             <SearchBox />
+          </div>
+          <div className="ml-auto">
+            <AccountNav />
           </div>
         </Container>
       </header>
