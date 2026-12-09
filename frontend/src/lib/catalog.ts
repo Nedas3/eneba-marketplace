@@ -1,6 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiGet } from './api'
-import type { FilterOptions, ProductListResponse } from './types'
+import type { FilterOptions, ProductListResponse, ProductType, SearchSuggestion } from './types'
+
+/** Same minimum as the API's validation of q. */
+export const MIN_SEARCH_LENGTH = 2
 
 /** Store listing; params is the query string, e.g. "sort=price_asc&platform=xbox". */
 export function useProducts(params: string) {
@@ -23,4 +26,29 @@ export function useFilterOptions() {
 export function usePlatformName(slug: string): string {
   const { data } = useFilterOptions()
   return data?.platforms.find((p) => p.slug === slug)?.name ?? slug
+}
+
+/** Display label for a product type ("gift_card" → "Gift card"). */
+export function useTypeLabel(type: ProductType): string {
+  const { data } = useFilterOptions()
+  return data?.types.find((t) => t.value === type)?.label ?? type
+}
+
+/**
+ * Autocomplete matches for a (debounced) search term. TanStack Query passes an
+ * AbortSignal: when the term changes, the request for the old term is cancelled.
+ * The previous list stays visible while the next one loads.
+ */
+export function useSearchSuggestions(term: string) {
+  const q = term.trim()
+
+  return useQuery<SearchSuggestion[]>({
+    queryKey: ['search-suggest', q],
+    queryFn: ({ signal }) =>
+      apiGet<{ data: SearchSuggestion[] }>(`/search/suggest?q=${encodeURIComponent(q)}`, { signal }).then(
+        (response) => response.data,
+      ),
+    enabled: q.length >= MIN_SEARCH_LENGTH,
+    placeholderData: keepPreviousData,
+  })
 }

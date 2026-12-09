@@ -1,16 +1,19 @@
 import { Link, Outlet } from 'react-router'
 import { Container } from './Container'
+import { SearchBox } from './SearchBox'
 
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-surface shadow-card">
-        <Container className="flex h-16 items-center gap-6">
+        {/* On phones the search box wraps onto its own row under the logo. */}
+        <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
           <Link to="/" className="text-2xl font-bold tracking-tight">
             playkeys<span className="text-accent">.</span>
           </Link>
-          {/* Search box goes here (Phase 3 step 5). */}
-          <div className="flex-1" />
+          <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xl sm:flex-1">
+            <SearchBox />
+          </div>
         </Container>
       </header>
 
