@@ -12,13 +12,24 @@ class ProductController extends Controller
 {
     public const PER_PAGE = 24;
 
-    /** Store listing: filters, sorting and pagination (see ProductIndexRequest). */
+    /**
+     * Store listing and search results: filters, sorting and pagination (see
+     * ProductIndexRequest). A search that finds nothing gets a "Did you mean" suggestion.
+     */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
     {
         $products = ProductQuery::build($request->filters())
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        return ProductListResource::collection($products);
+        $collection = ProductListResource::collection($products);
+
+        if (($search = $request->search()) !== null) {
+            $collection->additional([
+                'suggestion' => $products->total() === 0 ? ProductQuery::closestName($search) : null,
+            ]);
+        }
+
+        return $collection;
     }
 }

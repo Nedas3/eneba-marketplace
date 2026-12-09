@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Store listing query string. List filters are comma-separated slugs
- * (?platform=steam,xbox), prices are in euros (?price_min=10).
+ * (?platform=steam,xbox), prices are in euros (?price_min=10), q is a search term.
  */
 class ProductIndexRequest extends FormRequest
 {
@@ -30,6 +30,7 @@ class ProductIndexRequest extends FormRequest
         $types = implode('|', array_column(ProductType::cases(), 'value'));
 
         return [
+            'q' => ['nullable', 'string', 'min:2', 'max:100'],
             'platform' => ['nullable', 'string', self::SLUG_LIST],
             'region' => ['nullable', 'string', self::SLUG_LIST],
             'genre' => ['nullable', 'string', self::SLUG_LIST],
@@ -49,10 +50,19 @@ class ProductIndexRequest extends FormRequest
             regions: $this->slugList('region'),
             genres: $this->slugList('genre'),
             types: $this->slugList('type'),
+            search: $this->search(),
             priceMinCents: $this->cents('price_min'),
             priceMaxCents: $this->cents('price_max'),
-            sort: ProductSort::tryFrom((string) $this->validated('sort')) ?? ProductSort::Popular,
+            sort: ProductSort::tryFrom((string) $this->validated('sort'))
+                ?? ($this->search() !== null ? ProductSort::Relevance : ProductSort::Popular),
         );
+    }
+
+    public function search(): ?string
+    {
+        $q = trim((string) $this->validated('q'));
+
+        return $q === '' ? null : $q;
     }
 
     /** @return list<string> */

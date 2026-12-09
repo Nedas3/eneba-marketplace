@@ -9,4 +9,7 @@ enum ProductSort: string
     case PriceDesc = 'price_desc';
     case Newest = 'newest';
     case Name = 'name';
+
+    /** Best match first; only meaningful with a search term (default then). */
+    case Relevance = 'relevance';
 }
