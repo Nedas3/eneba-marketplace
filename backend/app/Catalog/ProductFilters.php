@@ -27,6 +27,27 @@ final readonly class ProductFilters
         public ProductSort $sort = ProductSort::Popular,
     ) {}
 
+    /** Facet groups that can be removed with without(). */
+    public const GROUPS = ['platform', 'region', 'genre', 'type'];
+
+    /**
+     * A copy without one filter group, e.g. without('platform'). Used for facet
+     * counts: a group's counts apply every other filter but not its own selection.
+     */
+    public function without(string $group): self
+    {
+        return new self(
+            platforms: $group === 'platform' ? [] : $this->platforms,
+            regions: $group === 'region' ? [] : $this->regions,
+            genres: $group === 'genre' ? [] : $this->genres,
+            types: $group === 'type' ? [] : $this->types,
+            search: $this->search,
+            priceMinCents: $this->priceMinCents,
+            priceMaxCents: $this->priceMaxCents,
+            sort: $this->sort,
+        );
+    }
+
     public function hasSearch(): bool
     {
         return $this->search !== null && $this->search !== '';

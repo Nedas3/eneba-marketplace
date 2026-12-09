@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Catalog\ProductFacets;
 use App\Catalog\ProductQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductIndexRequest;
@@ -14,22 +15,23 @@ class ProductController extends Controller
 
     /**
      * Store listing and search results: filters, sorting and pagination (see
-     * ProductIndexRequest). A search that finds nothing gets a "Did you mean" suggestion.
+     * ProductIndexRequest), plus result counts per filter option. A search that
+     * finds nothing gets a "Did you mean" suggestion.
      */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
     {
-        $products = ProductQuery::build($request->filters())
+        $filters = $request->filters();
+
+        $products = ProductQuery::build($filters)
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $collection = ProductListResource::collection($products);
+        $extra = ['facets' => ProductFacets::for($filters)];
 
         if (($search = $request->search()) !== null) {
-            $collection->additional([
-                'suggestion' => $products->total() === 0 ? ProductQuery::closestName($search) : null,
-            ]);
+            $extra['suggestion'] = $products->total() === 0 ? ProductQuery::closestName($search) : null;
         }
 
-        return $collection;
+        return ProductListResource::collection($products)->additional($extra);
     }
 }

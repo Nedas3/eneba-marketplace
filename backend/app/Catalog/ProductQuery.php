@@ -103,7 +103,7 @@ final class ProductQuery
     }
 
     /** Cheapest purchasable offer per product, respecting platform/region filters. */
-    private static function lowestPrices(ProductFilters $filters): QueryBuilder
+    public static function lowestPrices(ProductFilters $filters): QueryBuilder
     {
         $prices = Offer::query()->toBase()
             ->select('offers.product_id', DB::raw('min(offers.price_cents) as lowest_price_cents'))
@@ -118,7 +118,7 @@ final class ProductQuery
         return $prices;
     }
 
-    private static function applyOfferFilters(QueryBuilder $offers, ProductFilters $filters): void
+    public static function applyOfferFilters(QueryBuilder $offers, ProductFilters $filters): void
     {
         if ($filters->platforms !== []) {
             $offers->whereIn('offers.platform_id', Platform::query()->select('id')->whereIn('slug', $filters->platforms)->toBase());
