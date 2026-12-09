@@ -4,3 +4,10 @@ const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR'
 export function formatPrice(cents: number): string {
   return euro.format(cents / 100)
 }
+
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** "2022-02-25" → "25 Feb 2022". */
+export function formatDate(isoDate: string): string {
+  return longDate.format(new Date(`${isoDate}T00:00:00Z`))
+}

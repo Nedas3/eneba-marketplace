@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiGet } from './api'
-import type { FilterOptions, ProductListResponse, ProductType, SearchSuggestion } from './types'
+import type { FilterOptions, ProductDetail, ProductListResponse, ProductType, SearchSuggestion } from './types'
 
 /** Same minimum as the API's validation of q. */
 export const MIN_SEARCH_LENGTH = 2
@@ -54,5 +54,14 @@ export function useSearchSuggestions(term: string) {
       ),
     enabled: q.length >= MIN_SEARCH_LENGTH,
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Product page data: details, DLCs or base game, and every seller's offer. */
+export function useProduct(slug: string) {
+  return useQuery<ProductDetail>({
+    queryKey: ['product', slug],
+    queryFn: ({ signal }) =>
+      apiGet<{ data: ProductDetail }>(`/products/${encodeURIComponent(slug)}`, { signal }).then((r) => r.data),
   })
 }

@@ -17,6 +17,7 @@ export function ActiveFilters({ chips, clearHref }: { chips: FilterChip[]; clear
         <li key={chip.key}>
           <Link
             to={chip.href}
+            preventScrollReset
             aria-label={`Remove filter ${chip.label}`}
             className="inline-flex items-center gap-1.5 rounded-sm bg-raised px-2.5 py-1 text-xs font-medium hover:bg-surface"
           >
@@ -25,7 +26,7 @@ export function ActiveFilters({ chips, clearHref }: { chips: FilterChip[]; clear
         </li>
       ))}
       <li>
-        <Link to={clearHref} className="text-xs font-medium text-accent hover:underline">
+        <Link to={clearHref} preventScrollReset className="text-xs font-medium text-accent hover:underline">
           Clear filters
         </Link>
       </li>

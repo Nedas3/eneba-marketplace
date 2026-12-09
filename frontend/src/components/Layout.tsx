@@ -1,10 +1,12 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Container } from './Container'
 import { SearchBox } from './SearchBox'
 
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
+      {/* New pages start at the top; Back returns to the previous scroll position. */}
+      <ScrollRestoration />
       <header className="bg-surface shadow-card">
         {/* On phones the search box wraps onto its own row under the logo. */}
         <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">

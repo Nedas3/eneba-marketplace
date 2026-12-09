@@ -3,7 +3,10 @@ import { Link } from 'react-router'
 import { cn } from '../../lib/cn'
 import { pageItems } from '../../lib/pagination'
 
-/** "‹ 1 … 4 5 6 … 10 ›" as links (so pages can be opened in a new tab). */
+/**
+ * "‹ 1 … 4 5 6 … 10 ›" as links (so pages can be opened in a new tab). Each page
+ * starts at the top (ScrollRestoration in Layout).
+ */
 export function Pagination({
   current,
   last,
@@ -68,7 +71,6 @@ function PageLink({
       to={href}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
-      onClick={() => window.scrollTo({ top: 0 })}
       className={className}
     >
       {children}

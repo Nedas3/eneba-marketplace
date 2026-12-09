@@ -36,7 +36,8 @@ export function StorePage() {
 
   const q = params.get('q')
   const href = (next: URLSearchParams) => `/store?${toQueryString(next)}`.replace(/\?$/, '')
-  const go = (next: URLSearchParams) => navigate(href(next))
+  // Filter and sort changes keep the scroll position (pagination links do scroll up).
+  const go = (next: URLSearchParams) => navigate(href(next), { preventScrollReset: true })
 
   // The mobile filter panel covers the page: stop the page behind it from scrolling.
   useEffect(() => {
