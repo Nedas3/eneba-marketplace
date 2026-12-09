@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { MIN_SEARCH_LENGTH, useSearchSuggestions, useTypeLabel } from '../lib/catalog'
 import { cn } from '../lib/cn'
 import { formatPrice } from '../lib/format'
@@ -19,8 +19,22 @@ export function SearchBox() {
   const listId = useId()
   const rootRef = useRef<HTMLFormElement>(null)
 
-  const [term, setTerm] = useState('')
+  // On the results page, show the term being searched for (null elsewhere).
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const urlTerm = location.pathname === '/store' ? (searchParams.get('q') ?? '') : null
+
+  const [term, setTerm] = useState(urlTerm ?? '')
   const [open, setOpen] = useState(false)
+
+  // When the URL's term changes (new search, back button), copy it into the box.
+  // Done during render rather than in an effect, as React recommends.
+  const [syncedUrlTerm, setSyncedUrlTerm] = useState(urlTerm)
+  if (urlTerm !== syncedUrlTerm) {
+    setSyncedUrlTerm(urlTerm)
+    if (urlTerm !== null) setTerm(urlTerm)
+  }
+
   /** Highlighted row: 0..n-1 are products, n is "See all results", -1 is none. */
   const [active, setActive] = useState(-1)
 

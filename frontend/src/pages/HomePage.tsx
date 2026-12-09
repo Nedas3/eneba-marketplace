@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ProductCard } from '../components/ProductCard'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
 import { ProductCardSkeleton } from '../components/Skeleton'
@@ -9,7 +10,12 @@ export function HomePage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Popular right now</h1>
+      <div className="flex items-baseline justify-between">
+        <h1 className="text-2xl font-bold">Popular right now</h1>
+        <Link to="/store" className="text-sm font-medium text-accent hover:underline">
+          See all
+        </Link>
+      </div>
       <ServerWakeNotice loading={products.isPending} />
 
       {products.isError && <p className="text-danger">Could not load products. Please try again.</p>}

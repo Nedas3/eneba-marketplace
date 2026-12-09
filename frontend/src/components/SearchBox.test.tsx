@@ -34,11 +34,23 @@ function CurrentUrl() {
   return <p>Now at {location.pathname + location.search}</p>
 }
 
-function renderSearch() {
-  const router = createMemoryRouter([
-    { path: '/', element: <SearchBox /> },
-    { path: '*', element: <CurrentUrl /> },
-  ])
+function renderSearch(url = '/') {
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <SearchBox /> },
+      {
+        path: '/store',
+        element: (
+          <>
+            <SearchBox />
+            <CurrentUrl />
+          </>
+        ),
+      },
+      { path: '*', element: <CurrentUrl /> },
+    ],
+    { initialEntries: [url] },
+  )
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
@@ -122,6 +134,12 @@ describe('SearchBox', () => {
 
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     expect(input).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('shows the current search on the results page', () => {
+    const { input } = renderSearch('/store?q=elden%20ring')
+
+    expect(input).toHaveValue('elden ring')
   })
 
   it('says so when nothing matches', async () => {

@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { Container } from './Container'
 import { SearchBox } from './SearchBox'
 
@@ -11,6 +11,12 @@ export function Layout() {
           <Link to="/" className="text-2xl font-bold tracking-tight">
             playkeys<span className="text-accent">.</span>
           </Link>
+          <NavLink
+            to="/store"
+            className={({ isActive }) => `text-sm font-bold hover:text-accent ${isActive ? 'text-accent' : ''}`}
+          >
+            Store
+          </NavLink>
           <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xl sm:flex-1">
             <SearchBox />
           </div>

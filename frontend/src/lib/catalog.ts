@@ -5,11 +5,15 @@ import type { FilterOptions, ProductListResponse, ProductType, SearchSuggestion 
 /** Same minimum as the API's validation of q. */
 export const MIN_SEARCH_LENGTH = 2
 
-/** Store listing; params is the query string, e.g. "sort=price_asc&platform=xbox". */
+/**
+ * Store listing; params is the query string, e.g. "sort=price_asc&platform=xbox".
+ * The previous results stay (isPlaceholderData) while new filters load.
+ */
 export function useProducts(params: string) {
-  return useQuery({
+  return useQuery<ProductListResponse>({
     queryKey: ['products', params],
-    queryFn: () => apiGet<ProductListResponse>(`/products?${params}`),
+    queryFn: ({ signal }) => apiGet<ProductListResponse>(`/products?${params}`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }
 
