@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written non-Steam products (gift cards, subscriptions). No images: the frontend renders a placeholder card.",
+  "products": [
+    { "slug": "steam-gift-card-20-eur", "name": "Steam Gift Card 20 EUR", "type": "gift_card", "platform": "steam", "retail_price_cents": 2000, "popularity": 3000000, "short_description": "Add 20 EUR to your Steam Wallet." },
+    { "slug": "steam-gift-card-50-eur", "name": "Steam Gift Card 50 EUR", "type": "gift_card", "platform": "steam", "retail_price_cents": 5000, "popularity": 2000000, "short_description": "Add 50 EUR to your Steam Wallet." },
+    { "slug": "playstation-store-gift-card-20-eur", "name": "PlayStation Store Gift Card 20 EUR", "type": "gift_card", "platform": "playstation", "retail_price_cents": 2000, "popularity": 2500000, "short_description": "Top up your PlayStation Store wallet with 20 EUR." },
+    { "slug": "playstation-store-gift-card-50-eur", "name": "PlayStation Store Gift Card 50 EUR", "type": "gift_card", "platform": "playstation", "retail_price_cents": 5000, "popularity": 1500000, "short_description": "Top up your PlayStation Store wallet with 50 EUR." },
+    { "slug": "xbox-gift-card-25-eur", "name": "Xbox Gift Card 25 EUR", "type": "gift_card", "platform": "xbox", "retail_price_cents": 2500, "popularity": 1800000, "short_description": "Buy games, add-ons and more in the Microsoft Store with 25 EUR." },
+    { "slug": "nintendo-eshop-card-25-eur", "name": "Nintendo eShop Card 25 EUR", "type": "gift_card", "platform": "nintendo", "retail_price_cents": 2500, "popularity": 1600000, "short_description": "Add 25 EUR to your Nintendo eShop balance." },
+    { "slug": "xbox-game-pass-ultimate-1-month", "name": "Xbox Game Pass Ultimate 1 Month", "type": "subscription", "platform": "xbox", "retail_price_cents": 1799, "popularity": 4000000, "short_description": "One month of Xbox Game Pass Ultimate: hundreds of games on console, PC and cloud." },
+    { "slug": "xbox-game-pass-ultimate-3-months", "name": "Xbox Game Pass Ultimate 3 Months", "type": "subscription", "platform": "xbox", "retail_price_cents": 5397, "popularity": 2200000, "short_description": "Three months of Xbox Game Pass Ultimate." },
+    { "slug": "playstation-plus-essential-3-months", "name": "PlayStation Plus Essential 3 Months", "type": "subscription", "platform": "playstation", "retail_price_cents": 2599, "popularity": 2400000, "short_description": "Online multiplayer, monthly games and exclusive discounts for 3 months." },
+    { "slug": "nintendo-switch-online-12-months", "name": "Nintendo Switch Online 12 Months", "type": "subscription", "platform": "nintendo", "retail_price_cents": 1999, "popularity": 1400000, "short_description": "Online play, cloud saves and classic games for 12 months." },
+    { "slug": "ea-play-1-month", "name": "EA Play 1 Month", "type": "subscription", "platform": "ea-app", "retail_price_cents": 499, "popularity": 900000, "short_description": "Play a collection of EA games and get 10% off EA digital purchases." }
+  ]
+}

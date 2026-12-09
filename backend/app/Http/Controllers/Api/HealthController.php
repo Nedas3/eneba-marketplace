@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -22,6 +23,7 @@ class HealthController extends Controller
                 'status' => 'ok',
                 'db' => 'ok',
                 'pg_trgm' => (bool) $trigram->installed,
+                'products' => Product::count(),
                 'time' => now()->toIso8601String(),
             ]);
         } catch (Throwable $e) {
