@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class);
 
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product:slug}', [ProductController::class, 'show']);
 Route::get('/filters', FilterController::class);
 
 // Called while the user types (debounced in the frontend), so rate-limited per visitor.
