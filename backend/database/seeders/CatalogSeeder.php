@@ -4,11 +4,6 @@ namespace Database\Seeders;
 
 use App\Console\Commands\FetchSteamCatalog;
 use App\Enums\ProductType;
-use App\Models\Genre;
-use App\Models\Platform;
-use App\Models\Product;
-use App\Models\Region;
-use App\Models\Seller;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +15,10 @@ use RuntimeException;
  *  - products from the committed fixtures (Steam data + hand-written gift cards/subscriptions)
  *  - platforms, regions, genres
  *  - simulated sellers, offers and encrypted keys
+ *
+ * Bulk inserts (one query per table, ~20 queries in total): the production
+ * database is remote, and one query per row took minutes, longer than Render
+ * waits for the app to start.
  *
  * Offers are generated with a fixed random seed (mt_srand), so every run
  * produces the same catalog. No Faker: it is a dev dependency and this seeder
@@ -58,48 +57,65 @@ class CatalogSeeder extends Seeder
         ['Questline', 4.97, 41102],
     ];
 
-    /** @var array<string, int> slug → id */
-    private array $platformIds = [];
-
-    /** @var array<string, int> slug → id */
-    private array $regionIds = [];
+    /** Rows per INSERT; keeps each query well under Postgres' 65k parameter limit. */
+    private const CHUNK = 500;
 
     public function run(): void
     {
         mt_srand(2027);
 
-        DB::transaction(function () {
-            $this->seedLookups();
-            $products = $this->seedProducts();
-            $sellerIds = $this->seedSellers();
-            $this->seedOffersAndKeys($products, $sellerIds);
-        });
-    }
+        $steam = $this->readFixture(FetchSteamCatalog::FIXTURE_PATH)['products'];
+        $extra = $this->readFixture('data/extra-products.json')['products'];
 
-    private function seedLookups(): void
-    {
-        foreach (self::PLATFORMS as $slug => $name) {
-            $this->platformIds[$slug] = Platform::create(['slug' => $slug, 'name' => $name])->id;
+        $platformIds = $this->insertLookup('platforms', self::PLATFORMS);
+        $regionIds = $this->insertLookup('regions', self::REGIONS);
+
+        $genreNames = array_values(array_unique(array_merge(...array_column($steam, 'genres'))));
+        $genreIds = $this->insertLookup('genres', array_combine(array_map(Str::slug(...), $genreNames), $genreNames));
+
+        $productIds = $this->insertProducts($steam, $extra);
+        $this->insertGenreLinks($steam, $productIds, $genreIds);
+        $this->linkDlcsToBaseGames($steam);
+
+        $sellerIds = $this->insertSellers();
+
+        // Which products get offers, and on which fixed platform (gift cards/subscriptions).
+        $catalog = [];
+        foreach ($steam as $row) {
+            $catalog[] = ['id' => $productIds[$row['slug']], 'type' => $row['type'], 'retail' => $row['retail_price_cents'], 'platform' => null];
         }
-        foreach (self::REGIONS as $slug => $name) {
-            $this->regionIds[$slug] = Region::create(['slug' => $slug, 'name' => $name])->id;
+        foreach ($extra as $row) {
+            $catalog[] = ['id' => $productIds[$row['slug']], 'type' => $row['type'], 'retail' => $row['retail_price_cents'], 'platform' => $row['platform']];
         }
+
+        $this->insertOffersAndKeys($catalog, $sellerIds, $platformIds, $regionIds);
     }
 
     /**
-     * @return list<array{product: Product, platform: string|null}>
+     * @param  array<string, string>  $slugToName
+     * @return array<string, int> slug → id
      */
-    private function seedProducts(): array
+    private function insertLookup(string $table, array $slugToName): array
     {
-        $steam = $this->readFixture(FetchSteamCatalog::FIXTURE_PATH);
-        $extra = $this->readFixture('data/extra-products.json');
+        $rows = [];
+        foreach ($slugToName as $slug => $name) {
+            $rows[] = ['slug' => $slug, 'name' => $name];
+        }
+        DB::table($table)->insert($rows);
 
-        $genreIds = [];
-        $seeded = [];
-        $idsBySteamApp = [];
+        return DB::table($table)->pluck('id', 'slug')->all();
+    }
 
-        foreach ($steam['products'] as $row) {
-            $product = Product::create([
+    /**
+     * @return array<string, int> slug → id
+     */
+    private function insertProducts(array $steam, array $extra): array
+    {
+        $now = now();
+        $rows = [];
+
+        foreach ($steam as $row) {
+            $rows[] = [
                 'steam_app_id' => $row['steam_app_id'],
                 'slug' => $row['slug'],
                 'name' => $row['name'],
@@ -107,102 +123,160 @@ class CatalogSeeder extends Seeder
                 'short_description' => $row['short_description'] ?: null,
                 'description' => $row['description'] ?: null,
                 'cover_image_url' => $row['cover_image_url'],
-                'screenshots' => $row['screenshots'],
+                'screenshots' => json_encode($row['screenshots']),
                 'developer' => $row['developer'],
                 'publisher' => $row['publisher'],
                 'release_date' => $row['release_date'],
                 'retail_price_cents' => $row['retail_price_cents'],
                 'metacritic' => $row['metacritic'],
                 'sales_count' => $this->salesCount($row['popularity']),
-            ]);
-
-            $productGenreIds = [];
-            foreach ($row['genres'] as $name) {
-                $genreIds[$name] ??= Genre::create(['slug' => Str::slug($name), 'name' => $name])->id;
-                $productGenreIds[] = $genreIds[$name];
-            }
-            $product->genres()->attach($productGenreIds);
-
-            $idsBySteamApp[$row['steam_app_id']] = $product->id;
-            $seeded[] = ['product' => $product, 'platform' => null, 'parent_app' => $row['parent_steam_app_id']];
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
-        // Link DLCs to their base game when the base game is in the catalog.
-        foreach ($seeded as $entry) {
-            if ($entry['parent_app'] !== null && isset($idsBySteamApp[$entry['parent_app']])) {
-                $entry['product']->update(['parent_id' => $idsBySteamApp[$entry['parent_app']]]);
-            }
-        }
-
-        foreach ($extra['products'] as $row) {
-            $product = Product::create([
+        foreach ($extra as $row) {
+            $rows[] = [
+                'steam_app_id' => null,
                 'slug' => $row['slug'],
                 'name' => $row['name'],
                 'type' => $row['type'],
                 'short_description' => $row['short_description'],
-                'retail_price_cents' => $row['retail_price_cents'],
-                'sales_count' => $this->salesCount($row['popularity']),
+                'description' => null,
+                'cover_image_url' => null,
+                'screenshots' => null,
+                'developer' => null,
+                'publisher' => null,
                 'release_date' => null,
-            ]);
-            $seeded[] = ['product' => $product, 'platform' => $row['platform'], 'parent_app' => null];
+                'retail_price_cents' => $row['retail_price_cents'],
+                'metacritic' => null,
+                'sales_count' => $this->salesCount($row['popularity']),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
-        return array_map(fn (array $e) => ['product' => $e['product'], 'platform' => $e['platform']], $seeded);
+        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+            DB::table('products')->insert($chunk);
+        }
+
+        return DB::table('products')->pluck('id', 'slug')->all();
+    }
+
+    /**
+     * @param  array<string, int>  $productIds
+     * @param  array<string, int>  $genreIds
+     */
+    private function insertGenreLinks(array $steam, array $productIds, array $genreIds): void
+    {
+        $links = [];
+        foreach ($steam as $row) {
+            foreach ($row['genres'] as $name) {
+                $links[] = ['genre_id' => $genreIds[Str::slug($name)], 'product_id' => $productIds[$row['slug']]];
+            }
+        }
+
+        foreach (array_chunk($links, self::CHUNK) as $chunk) {
+            DB::table('genre_product')->insert($chunk);
+        }
+    }
+
+    /** One UPDATE that sets parent_id for every DLC whose base game is in the catalog. */
+    private function linkDlcsToBaseGames(array $steam): void
+    {
+        $pairs = array_values(array_filter(array_map(
+            fn (array $row) => $row['parent_steam_app_id'] ? [$row['steam_app_id'], $row['parent_steam_app_id']] : null,
+            $steam,
+        )));
+        if ($pairs === []) {
+            return;
+        }
+
+        $values = implode(', ', array_fill(0, count($pairs), '(?::int, ?::int)'));
+        DB::update(
+            "update products as dlc set parent_id = base.id
+             from (values {$values}) as pair(dlc_app, base_app)
+             join products as base on base.steam_app_id = pair.base_app
+             where dlc.steam_app_id = pair.dlc_app",
+            array_merge(...$pairs),
+        );
     }
 
     /** @return list<int> */
-    private function seedSellers(): array
+    private function insertSellers(): array
     {
-        return array_map(fn (array $s) => Seller::create([
+        $now = now();
+        DB::table('sellers')->insert(array_map(fn (array $s) => [
             'slug' => Str::slug($s[0]),
             'name' => $s[0],
             'rating' => $s[1],
             'completed_sales' => $s[2],
-        ])->id, self::SELLERS);
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], self::SELLERS));
+
+        return DB::table('sellers')->orderBy('id')->pluck('id')->all();
     }
 
     /**
-     * @param  list<array{product: Product, platform: string|null}>  $products
+     * @param  list<array{id: int, type: string, retail: int, platform: string|null}>  $catalog
      * @param  list<int>  $sellerIds
+     * @param  array<string, int>  $platformIds
+     * @param  array<string, int>  $regionIds
      */
-    private function seedOffersAndKeys(array $products, array $sellerIds): void
+    private function insertOffersAndKeys(array $catalog, array $sellerIds, array $platformIds, array $regionIds): void
     {
         $now = now();
-        $keyRows = [];
+        $offers = [];
+        $keyCounts = [];   // offer identity → number of keys
 
-        foreach ($products as ['product' => $product, 'platform' => $fixedPlatform]) {
+        foreach ($catalog as $product) {
             $soldOut = mt_rand(1, 100) <= 4;            // a few products are fully out of stock
             $sellers = $this->shuffled($sellerIds);
 
-            foreach ($this->variantsFor($product, $fixedPlatform) as $index => [$platform, $region]) {
+            foreach ($this->variantsFor($product['type'], $product['platform']) as $index => [$platform, $region]) {
                 // The main variant always has 2 sellers, so every product page has offers to compare.
                 foreach (array_splice($sellers, 0, $index === 0 ? 2 : mt_rand(1, 2)) as $sellerId) {
-                    $offerId = DB::table('offers')->insertGetId([
-                        'product_id' => $product->id,
+                    $offer = [
+                        'product_id' => $product['id'],
                         'seller_id' => $sellerId,
-                        'platform_id' => $this->platformIds[$platform],
-                        'region_id' => $this->regionIds[$region],
-                        'price_cents' => $this->offerPrice($product, $region),
+                        'platform_id' => $platformIds[$platform],
+                        'region_id' => $regionIds[$region],
+                        'price_cents' => $this->offerPrice($product['retail'], $region),
                         'created_at' => $now,
                         'updated_at' => $now,
-                    ]);
-
-                    $keys = $soldOut || mt_rand(1, 100) <= 10 ? 0 : mt_rand(1, 12);
-                    for ($i = 0; $i < $keys; $i++) {
-                        $keyRows[] = [
-                            'offer_id' => $offerId,
-                            'code' => Crypt::encryptString($this->keyCode()),
-                            'created_at' => $now,
-                            'updated_at' => $now,
-                        ];
-                    }
+                    ];
+                    $offers[] = $offer;
+                    $keyCounts[$this->offerIdentity($offer)] = $soldOut || mt_rand(1, 100) <= 10 ? 0 : mt_rand(1, 12);
                 }
             }
         }
 
-        foreach (array_chunk($keyRows, 1000) as $chunk) {
+        foreach (array_chunk($offers, self::CHUNK) as $chunk) {
+            DB::table('offers')->insert($chunk);
+        }
+
+        // Offers are unique per product+seller+platform+region; use that to find their ids.
+        $keys = [];
+        foreach (DB::table('offers')->get(['id', 'product_id', 'seller_id', 'platform_id', 'region_id']) as $offer) {
+            for ($i = 0; $i < $keyCounts[$this->offerIdentity((array) $offer)]; $i++) {
+                $keys[] = [
+                    'offer_id' => $offer->id,
+                    'code' => Crypt::encryptString($this->keyCode()),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        foreach (array_chunk($keys, self::CHUNK) as $chunk) {
             DB::table('product_keys')->insert($chunk);
         }
+    }
+
+    private function offerIdentity(array $offer): string
+    {
+        return implode(':', [$offer['product_id'], $offer['seller_id'], $offer['platform_id'], $offer['region_id']]);
     }
 
     /**
@@ -210,7 +284,7 @@ class CatalogSeeder extends Seeder
      *
      * @return list<array{0: string, 1: string}>
      */
-    private function variantsFor(Product $product, ?string $fixedPlatform): array
+    private function variantsFor(string $type, ?string $fixedPlatform): array
     {
         if ($fixedPlatform !== null) {              // gift cards and subscriptions
             return [[$fixedPlatform, 'europe'], [$fixedPlatform, 'global']];
@@ -220,7 +294,7 @@ class CatalogSeeder extends Seeder
         if (mt_rand(1, 100) <= 50) {
             $variants[] = ['steam', 'europe'];
         }
-        if ($product->type === ProductType::Game) {
+        if ($type === ProductType::Game->value) {
             if (mt_rand(1, 100) <= 35) {
                 $variants[] = ['xbox', mt_rand(0, 1) ? 'global' : 'north-america'];
             }
@@ -233,10 +307,10 @@ class CatalogSeeder extends Seeder
     }
 
     /** Marketplace price: 45–100% of retail, slightly cheaper for regional keys, ending in 9. */
-    private function offerPrice(Product $product, string $region): int
+    private function offerPrice(int $retailCents, string $region): int
     {
         $factor = mt_rand(45, 100) / 100 - ($region === 'global' ? 0 : 0.03);
-        $cents = (int) round($product->retail_price_cents * max($factor, 0.3));
+        $cents = (int) round($retailCents * max($factor, 0.3));
 
         return max(99, intdiv($cents, 10) * 10 + 9);
     }
