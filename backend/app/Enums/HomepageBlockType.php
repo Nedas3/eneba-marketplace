@@ -9,4 +9,12 @@ enum HomepageBlockType: string
     case Bestsellers = 'bestsellers';
     case Deals = 'deals';
     case NewReleases = 'new-releases';
+
+    /** Endpoint that feeds this block; product blocks get their configured size. */
+    public function endpoint(int $limit): string
+    {
+        return $this === self::Banners
+            ? "/api/blocks/{$this->value}"
+            : "/api/blocks/{$this->value}?limit={$limit}";
+    }
 }

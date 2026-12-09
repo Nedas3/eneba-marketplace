@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\HomepageController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SearchController;
 use Illuminate\Support\Facades\Route;
@@ -14,3 +16,15 @@ Route::get('/filters', FilterController::class);
 
 // Called while the user types (debounced in the frontend), so rate-limited per visitor.
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1');
+
+// Homepage: the layout from the database, then one endpoint per block. Browsers may
+// reuse a response for 60 s (ETag lets them revalidate cheaply after that).
+Route::middleware('cache.headers:public;max_age=60;etag')->group(function () {
+    Route::get('/homepage', HomepageController::class);
+    Route::prefix('blocks')->group(function () {
+        Route::get('/banners', [BlockController::class, 'banners']);
+        Route::get('/bestsellers', [BlockController::class, 'bestsellers']);
+        Route::get('/deals', [BlockController::class, 'deals']);
+        Route::get('/new-releases', [BlockController::class, 'newReleases']);
+    });
+});
