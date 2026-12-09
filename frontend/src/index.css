@@ -1,16 +1,31 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens. Placeholder values for Phase 1 — replaced with the real
- * eneba.com colors, font and spacing in Phase 3 (taken via browser devtools).
+ * Design tokens taken from eneba.com's public stylesheet (Dec 2026): the most
+ * used colors, Metropolis font, 1200px content width, small radii, card shadow.
  */
 @theme {
-  --color-page: #2a0a4a;
-  --color-surface: #3b1366;
-  --color-accent: #fad02c;
+  --color-page: #4618ac; /* body background */
+  --color-surface: #351183; /* hover / pressed areas, header */
+  --color-raised: #5825cc; /* tiles, cards */
+  --color-deep: #1f0a4d; /* banners, panels, input inset */
+  --color-accent: #fad318; /* yellow: primary buttons, highlights */
+  --color-accent-hover: #fce473;
+  --color-accent-dark: #f0a613;
+  --color-on-accent: #2c0e6c; /* text on yellow */
   --color-text: #ffffff;
-  --color-muted: #c6b8d8;
-  --font-sans: system-ui, sans-serif;
+  --color-muted: #b3aac9;
+  --color-success: #23c299;
+  --color-danger: #d32252; /* discount ribbons, errors */
+  --color-line: rgb(255 255 255 / 0.1);
+
+  /* Eneba loads Metropolis Regular, Medium and Bold: use font-normal/medium/bold. */
+  --font-sans: 'Metropolis', Arial, Helvetica, sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --shadow-card: 0 7px 15px 0 rgb(0 0 0 / 0.2);
+  --container-page: 1200px;
 }
 
 body {
