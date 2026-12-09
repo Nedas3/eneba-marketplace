@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\HomepageBlockType;
+use App\Enums\ProductType;
 use App\Models\Banner;
 use App\Models\HomepageBlock;
 use App\Models\Offer;
@@ -75,14 +76,15 @@ class HomepageTest extends TestCase
         $this->assertSame(['Big deal', 'Small deal'], $this->names('/api/blocks/deals'));
     }
 
-    public function test_new_releases_are_released_products_newest_first(): void
+    public function test_new_releases_are_released_games_and_dlcs_newest_first(): void
     {
-        $this->product('Older', released: '2023-05-01');
-        $this->product('Newer', released: '2025-11-20');
+        $this->product('Older game', released: '2023-05-01');
+        $this->product('Newer DLC', released: '2025-11-20')->update(['type' => ProductType::Dlc]);
+        $this->product('Gift card', released: '2025-12-01')->update(['type' => ProductType::GiftCard]);
         $this->product('Upcoming', released: now()->addMonth()->toDateString());
         $this->product('Undated', released: null);
 
-        $this->assertSame(['Newer', 'Older'], $this->names('/api/blocks/new-releases'));
+        $this->assertSame(['Newer DLC', 'Older game'], $this->names('/api/blocks/new-releases'));
     }
 
     public function test_limit_is_respected_and_validated(): void

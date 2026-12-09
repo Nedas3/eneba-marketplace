@@ -1,31 +1,58 @@
-import { Link } from 'react-router'
-import { ProductCard } from '../components/ProductCard'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
-import { ProductCardSkeleton } from '../components/Skeleton'
-import { useProducts } from '../lib/catalog'
+import { ProductCardSkeleton, Skeleton } from '../components/Skeleton'
+import { BannerCarousel } from '../components/home/BannerCarousel'
+import { ProductRow } from '../components/home/ProductRow'
+import { useHomepageLayout, type HomepageBlock } from '../lib/homepage'
 
-/** Preview of the product cards until the homepage blocks arrive in Phase 4. */
+/** Where each product block's "See all" link goes. */
+const SEE_ALL: Record<string, string> = {
+  bestsellers: '/store?sort=popular',
+  deals: '/store',
+  'new-releases': '/store?sort=newest',
+}
+
+/**
+ * The homepage renders whatever blocks /api/homepage lists, in that order; each
+ * block loads its own endpoint. Nothing about the blocks is hardcoded here.
+ */
 export function HomePage() {
-  const products = useProducts('sort=popular')
+  const layout = useHomepageLayout()
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Popular right now</h1>
-        <Link to="/store" className="text-sm font-medium text-accent hover:underline">
-          See all
-        </Link>
-      </div>
-      <ServerWakeNotice loading={products.isPending} />
+    <div className="space-y-12">
+      <h1 className="sr-only">playkeys: game keys from trusted sellers</h1>
 
-      {products.isError && <p className="text-danger">Could not load products. Please try again.</p>}
+      {layout.isPending && (
+        <>
+          <ServerWakeNotice loading />
+          <Skeleton className="h-64 rounded-md sm:h-80 lg:h-96" />
+          <div className="flex gap-4 overflow-hidden">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="w-56 shrink-0">
+                <ProductCardSkeleton />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {products.isPending && Array.from({ length: 8 }, (_, i) => <ProductCardSkeleton key={i} />)}
-        {products.data?.data.slice(0, 12).map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-    </section>
+      {layout.isError && (
+        <p role="alert" className="rounded-md bg-raised px-4 py-3 text-sm">
+          Couldn't load the homepage.{' '}
+          <button type="button" onClick={() => layout.refetch()} className="font-medium text-accent hover:underline">
+            Try again
+          </button>
+        </p>
+      )}
+
+      {layout.data?.map((block) => <Block key={block.id} block={block} />)}
+    </div>
   )
+}
+
+function Block({ block }: { block: HomepageBlock }) {
+  if (block.type === 'banners') return <BannerCarousel block={block} />
+  const seeAll = SEE_ALL[block.type]
+  if (seeAll) return <ProductRow block={block} seeAllHref={seeAll} />
+  return null // a block type this frontend doesn't know yet
 }

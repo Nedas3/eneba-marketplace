@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Catalog\ProductFilters;
 use App\Catalog\ProductQuery;
 use App\Catalog\ProductSort;
+use App\Enums\ProductType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlockLimitRequest;
 use App\Http\Resources\BannerResource;
@@ -54,10 +55,13 @@ class BlockController extends Controller
         return $this->products($query, $request->limit());
     }
 
-    /** Released already, newest first (no date or a future date left out). */
+    /** Games and DLCs already released, newest first (no date or a future date left out). */
     public function newReleases(BlockLimitRequest $request): AnonymousResourceCollection
     {
-        $query = self::inStock(ProductQuery::build(new ProductFilters(sort: ProductSort::Newest)))
+        $query = self::inStock(ProductQuery::build(new ProductFilters(
+            types: [ProductType::Game->value, ProductType::Dlc->value],
+            sort: ProductSort::Newest,
+        )))
             ->whereNotNull('products.release_date')
             ->where('products.release_date', '<=', today());
 
