@@ -50,3 +50,39 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Builds the production image and starts it the way Render does (migrate, seed,
+  # Apache), then checks the API answers with a seeded catalog.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: eneba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t eneba-api backend
+      - name: Start the container like Render does
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=8080 -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_ENV=production -e APP_DEBUG=false -e LOG_CHANNEL=stderr \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=eneba -e DB_USERNAME=postgres -e DB_PASSWORD=postgres \
+            -e SESSION_DRIVER=array -e CACHE_STORE=database \
+            -e FRONTEND_URL=http://localhost:5173 \
+            eneba-api
+      - name: Wait for a healthy, seeded API
+        run: |
+          for i in $(seq 1 60); do
+            body=$(curl -s localhost:8080/api/health || true)
+            if echo "$body" | grep -qE '"products":[1-9]'; then echo "$body"; exit 0; fi
+            sleep 2
+          done
+          echo "API did not become healthy:"; docker logs api; exit 1
