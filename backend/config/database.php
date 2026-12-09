@@ -86,7 +86,9 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL'),
+            // Trimmed: a connection string pasted into a hosting dashboard can carry a
+            // trailing newline, which Postgres rejects (e.g. sslmode "require\n").
+            'url' => trim((string) env('DB_URL')) ?: null,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
