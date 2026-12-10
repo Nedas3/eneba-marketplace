@@ -16,7 +16,15 @@ export function ServerWakeNotice({ loading }: { loading: boolean }) {
     }
   }, [loading])
 
-  if (!loading || !slow) return null
+  if (!loading) return null
+  // Placeholders are hidden from screen readers, so say "Loading…" right away.
+  if (!slow) {
+    return (
+      <p role="status" className="sr-only">
+        Loading…
+      </p>
+    )
+  }
 
   return (
     <p role="status" className="rounded-md bg-surface px-4 py-3 text-sm text-muted">

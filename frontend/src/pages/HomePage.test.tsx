@@ -3,7 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiGet } from '../lib/api'
+import { ApiError, apiGet } from '../lib/api'
+import { OFFLINE_MESSAGE, SERVER_PROBLEM_MESSAGE } from '../lib/errors'
 import type { Banner, HomepageBlock } from '../lib/homepage'
 import type { ProductListItem } from '../lib/types'
 import { HomePage } from './HomePage'
@@ -44,6 +45,7 @@ const product = (id: number, name: string): ProductListItem => ({
 
 let layout: HomepageBlock[] = []
 let failing: string[] = []
+let layoutResult: 'ok' | 'pending' | 'server-error' = 'ok'
 
 const blockData: Record<string, unknown[]> = {
   '/blocks/banners': banners,
@@ -53,8 +55,12 @@ const blockData: Record<string, unknown[]> = {
 }
 
 function fakeApi(path: string) {
-  if (path === '/homepage') return Promise.resolve({ data: layout })
-  if (failing.includes(path)) return Promise.reject(new Error('server error'))
+  if (path === '/homepage') {
+    if (layoutResult === 'pending') return new Promise(() => {})
+    if (layoutResult === 'server-error') return Promise.reject(new ApiError(503, { message: 'Down' }))
+    return Promise.resolve({ data: layout })
+  }
+  if (failing.includes(path)) return Promise.reject(new TypeError('Failed to fetch'))
   if (path in blockData) return Promise.resolve({ data: blockData[path] })
   return Promise.reject(new Error(`unexpected request ${path}`))
 }
@@ -85,6 +91,7 @@ describe('HomePage', () => {
     mockApiGet.mockImplementation(fakeApi as typeof apiGet)
     layout = [block(1, 'banners', 'Featured'), block(2, 'bestsellers', 'Bestsellers'), block(3, 'deals', 'Top deals')]
     failing = []
+    layoutResult = 'ok'
   })
 
   it('shows the blocks in the order the layout gives, each from its own endpoint', async () => {
@@ -110,6 +117,7 @@ describe('HomePage', () => {
     renderHome()
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load Top deals")
+    expect(screen.getByRole('alert')).toHaveTextContent(OFFLINE_MESSAGE)
     expect(await screen.findAllByText('Palworld')).not.toHaveLength(0)
   })
 
@@ -119,6 +127,45 @@ describe('HomePage', () => {
 
     await expectBlockTitles(['Bestsellers']) // the empty New releases row removes itself
     expect(requested().some((path) => path.includes('mystery'))).toBe(false)
+  })
+
+  it('says it is loading while the layout is on its way', () => {
+    layoutResult = 'pending'
+    renderHome()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('explains a failed layout and loads it on Try again', async () => {
+    layoutResult = 'server-error'
+    renderHome()
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(`Couldn't load the homepage. ${SERVER_PROBLEM_MESSAGE}`)
+
+    layoutResult = 'ok'
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    await expectBlockTitles(['Featured', 'Bestsellers', 'Top deals'])
+  })
+
+  it.each([
+    ['has no blocks', []],
+    ['has only empty blocks', [block(4, 'new-releases', 'New releases')]],
+  ])('points to the store when the layout %s', async (_, blocks) => {
+    layout = blocks as HomepageBlock[]
+    renderHome()
+
+    expect(await screen.findByText(/nothing on the homepage right now/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Browse all products' })).toHaveAttribute('href', '/store')
+  })
+
+  it('does not say the homepage is empty while blocks have products', async () => {
+    renderHome()
+
+    await expectBlockTitles(['Featured', 'Bestsellers', 'Top deals'])
+    expect(screen.queryByText(/nothing on the homepage/)).not.toBeInTheDocument()
   })
 
   it('moves between banner slides with the arrows and dots', async () => {

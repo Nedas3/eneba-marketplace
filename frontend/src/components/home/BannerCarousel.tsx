@@ -11,7 +11,7 @@ export function BannerCarousel({ block }: { block: HomepageBlock }) {
   const banners = useBlockItems<Banner>(block.endpoint)
 
   if (banners.isPending) return <Skeleton className="h-64 rounded-md sm:h-80 lg:h-96" />
-  if (banners.isError) return <BlockError title={block.title} onRetry={() => banners.refetch()} />
+  if (banners.isError) return <BlockError title={block.title} error={banners.error} onRetry={() => banners.refetch()} />
   if (banners.data.length === 0) return null
 
   return <Carousel title={block.title} banners={banners.data} />

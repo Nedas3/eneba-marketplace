@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Notice } from '../components/Notice'
 import { Link } from 'react-router'
 import { Button } from '../components/Button'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
@@ -36,12 +37,9 @@ export function CheckoutPage() {
       <section className="space-y-4">
         <title>Checkout | playkeys</title>
         <h1 className="text-2xl font-bold">Checkout</h1>
-        <p role="alert" className="rounded-md bg-raised px-4 py-3 text-sm">
-          Couldn't load your cart.{' '}
-          <button type="button" onClick={() => window.location.reload()} className="font-medium text-accent hover:underline">
-            Try again
-          </button>
-        </p>
+        <Notice tone="error" onRetry={() => window.location.reload()}>
+          Couldn't load your cart.
+        </Notice>
       </section>
     )
   }

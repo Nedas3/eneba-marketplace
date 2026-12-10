@@ -6,6 +6,7 @@ import { useAuth } from './authContext'
 import { formatPrice } from './format'
 import type { OrderPageState } from '../pages/OrderPage'
 import type { Cart, CartLine, CheckoutChange, CheckoutConflict, Order } from './types'
+import { failureReason } from './errors'
 
 /** Test payment methods of the fake provider (like Stripe's test cards). */
 export type PaymentMethod = 'test_success' | 'test_card_declined' | 'test_insufficient_funds'
@@ -106,5 +107,5 @@ function describeFailure(error: unknown): CheckoutState {
     if (error.status === 422) return { kind: 'error', message: 'Your order could not be placed. Please try again.' }
     if (error.status === 401) return { kind: 'idle' } // logged out; the page sends the user to log in
   }
-  return { kind: 'error', message: 'Could not reach the server. Please try again.' }
+  return { kind: 'error', message: failureReason(error) }
 }

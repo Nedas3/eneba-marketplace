@@ -40,7 +40,7 @@ export function ProductRow({ block, seeAllHref }: { block: HomepageBlock; seeAll
       </div>
 
       {products.isError ? (
-        <BlockError title={block.title} onRetry={() => products.refetch()} />
+        <BlockError title={block.title} error={products.error} onRetry={() => products.refetch()} />
       ) : (
         <div
           ref={scroller}

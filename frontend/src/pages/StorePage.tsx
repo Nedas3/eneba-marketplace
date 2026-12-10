@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Notice } from '../components/Notice'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
 import { ProductCard } from '../components/ProductCard'
@@ -117,24 +118,21 @@ export function StorePage() {
           <ServerWakeNotice loading={products.isPending} />
 
           {invalidLink && (
-            <Message>
+            <Notice>
               This link contains filters we don't understand.{' '}
-              <Link to="/store" className="font-medium text-accent hover:underline">
+              <Link to="/store" className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
                 Clear filters
               </Link>
-            </Message>
+            </Notice>
           )}
           {products.isError && !invalidLink && (
-            <Message>
-              Could not load products.{' '}
-              <button type="button" onClick={() => products.refetch()} className="font-medium text-accent hover:underline">
-                Try again
-              </button>
-            </Message>
+            <Notice tone="error" error={products.error} onRetry={() => products.refetch()}>
+              Couldn't load products.
+            </Notice>
           )}
 
           {data && total === 0 && (
-            <Message>
+            <Notice>
               {q && data.suggestion ? (
                 <>
                   No results for “{q}”. Did you mean{' '}
@@ -153,7 +151,7 @@ export function StorePage() {
                   )}
                 </>
               )}
-            </Message>
+            </Notice>
           )}
 
           <div
@@ -177,10 +175,6 @@ export function StorePage() {
       </div>
     </div>
   )
-}
-
-function Message({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-md bg-raised px-4 py-3 text-sm">{children}</p>
 }
 
 const LIST_FILTERS: ListParam[] = ['platform', 'type', 'genre', 'region']

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Notice } from '../Notice'
 import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '../../lib/authContext'
 import { ServerWakeNotice } from '../ServerWakeNotice'
@@ -16,12 +17,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (status === 'error') {
     return (
-      <p role="alert" className="rounded-md bg-raised px-4 py-3 text-sm">
-        Couldn't check your login.{' '}
-        <button type="button" onClick={() => window.location.reload()} className="font-medium text-accent hover:underline">
-          Try again
-        </button>
-      </p>
+      <Notice tone="error" onRetry={() => window.location.reload()}>
+        Couldn't check your login.
+      </Notice>
     )
   }
 

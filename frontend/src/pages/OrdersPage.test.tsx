@@ -260,4 +260,28 @@ describe('orders', () => {
     expect(queryClient.getQueryData(['order', '7'])).toBeUndefined()
     expect(queryClient.getQueriesData({ queryKey: ['orders'] })).toHaveLength(0)
   })
+
+  it('explains a failed order list and loads it on Try again', async () => {
+    let down = true
+    mockApi.mockImplementation(((path: string) =>
+      down && path.startsWith('/orders?') ? Promise.reject(new TypeError('Failed to fetch')) : fakeRequest(path)) as typeof apiRequest)
+    const { user } = renderApp('/orders')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Couldn't load your orders. Can't reach the server.")
+
+    down = false
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('list', { name: 'Orders' })).toBeInTheDocument()
+  })
+
+  it('says the order is safe when only its page fails', async () => {
+    orders['7'] = new ApiError(500, { message: 'Server Error' })
+    renderApp('/orders/7')
+
+    expect(await screen.findByRole('heading', { name: "Couldn't load this order" })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Your order is safe; only this page didn\'t load.')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
 })

@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn'
 import { formatPrice } from '../../lib/format'
 import { offerSnapshot, type CartProduct } from '../../lib/offerSnapshot'
 import type { NamedRef, Offer } from '../../lib/types'
+import { Notice } from '../Notice'
 import { AddToCartButton } from '../cart/AddToCartButton'
 
 
@@ -40,7 +41,7 @@ export function OfferList({ product, offers }: { product: CartProduct; offers: O
       <Choice label="Region" options={regions} value={region} onChange={(v) => choose('region', v)} />
 
       {shown.length === 0 ? (
-        <p className="rounded-md bg-raised px-4 py-3 text-sm">No offers for this platform and region.</p>
+        <Notice>No offers for this platform and region.</Notice>
       ) : (
         <ul className="space-y-2" aria-label="Offers">
           {shown.map((offer, index) => (

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Notice } from '../components/Notice'
 import { Link, useParams } from 'react-router'
 import { DiscountBadge } from '../components/DiscountBadge'
 import { ProductCard } from '../components/ProductCard'
@@ -37,13 +38,13 @@ export function ProductPage() {
       <section className="space-y-4">
         <h1 className="text-2xl font-bold">{notFound ? 'Product not found' : 'Could not load this product'}</h1>
         {notFound ? (
-          <Link to="/store" className="text-accent hover:underline">
+          <Link to="/store" className="-my-3 inline-block py-3 text-accent hover:underline">
             Browse the store
           </Link>
         ) : (
-          <button type="button" onClick={() => product.refetch()} className="text-accent hover:underline">
-            Try again
-          </button>
+          <Notice tone="error" error={product.error} onRetry={() => product.refetch()}>
+            This product page didn't load.
+          </Notice>
         )}
       </section>
     )
@@ -123,7 +124,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         {product.offers.length > 0 ? (
           <OfferList product={product} offers={product.offers} />
         ) : (
-          <p className="rounded-md bg-raised px-4 py-3 text-sm">No seller has keys for this product right now.</p>
+          <Notice>No seller has keys for this product right now.</Notice>
         )}
       </section>
 

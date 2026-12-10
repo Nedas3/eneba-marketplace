@@ -353,4 +353,15 @@ describe('cart', () => {
       catalog[10].stock = 8
     }
   })
+
+  it('explains when the account cart cannot be loaded', async () => {
+    localStorage.setItem(TOKEN_KEY, 't')
+    mockApi.mockImplementation(((path: string, options?: { method?: string; body?: unknown }) =>
+      path === '/cart' ? Promise.reject(new ApiError(503, null)) : fakeRequest(path, options)) as typeof apiRequest)
+    renderApp('/cart')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Couldn't load your cart.")
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
 })

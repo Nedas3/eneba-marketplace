@@ -1,4 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router'
+import { Notice } from '../components/Notice'
 import { KeyCode } from '../components/orders/KeyCode'
 import { OrderStatusBadge } from '../components/orders/OrderStatusBadge'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
@@ -42,9 +43,9 @@ export function OrderPage() {
             See your orders
           </Link>
         ) : (
-          <button type="button" onClick={() => order.refetch()} className="font-medium text-accent hover:underline">
-            Try again
-          </button>
+          <Notice tone="error" error={order.error} onRetry={() => order.refetch()}>
+            Your order is safe; only this page didn't load.
+          </Notice>
         )}
       </section>
     )
@@ -126,12 +127,12 @@ function OrderView({ order, justPaid }: { order: Order; justPaid: boolean }) {
 
 function StatusNote({ order }: { order: Order }) {
   const note = (text: string, link: { to: string; label: string }) => (
-    <p className="rounded-md bg-raised px-4 py-3 text-sm">
+    <Notice>
       {text}{' '}
       <Link to={link.to} className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
         {link.label}
       </Link>
-    </p>
+    </Notice>
   )
 
   switch (order.status) {

@@ -33,9 +33,14 @@ export function useHomepageLayout() {
  * our own API ("/api/blocks/…"); apiGet adds the API host and "/api" itself.
  */
 export function useBlockItems<T>(endpoint: string) {
-  return useQuery<T[]>({
+  return useQuery<T[]>(blockQuery<T>(endpoint))
+}
+
+/** Shared by useBlockItems and the homepage's "is everything empty?" check: same key, same cache. */
+export function blockQuery<T>(endpoint: string) {
+  return {
     queryKey: ['block', endpoint],
-    queryFn: ({ signal }) =>
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
       apiGet<{ data: T[] }>(endpoint.replace(/^\/api(?=\/)/, ''), { signal }).then((r) => r.data),
-  })
+  }
 }

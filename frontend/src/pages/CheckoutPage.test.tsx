@@ -258,7 +258,7 @@ describe('checkout', () => {
     const { user } = renderCheckout()
     await user.click(await screen.findByRole('button', { name: 'Pay €34.99' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server. Please try again.')
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server. Check your connection and try again.")
     await user.click(payButton())
     expect(await screen.findByRole('heading', { name: 'Order 7' })).toBeInTheDocument()
     const [first, second] = checkoutKeys()
@@ -280,5 +280,15 @@ describe('checkout', () => {
 
     expect(await screen.findByText('Your cart is empty.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Browse the store' })).toHaveAttribute('href', '/store')
+  })
+
+  it('explains when the cart cannot be loaded', async () => {
+    mockApi.mockImplementation(((path: string, options?: object) =>
+      path === '/cart' ? Promise.reject(new ApiError(503, null)) : fakeRequest(path, options)) as typeof apiRequest)
+    renderCheckout()
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Couldn't load your cart.")
+    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument()
   })
 })

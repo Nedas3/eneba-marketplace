@@ -150,4 +150,13 @@ describe('SearchBox', () => {
     await waitFor(() => expect(screen.getByText(/No matches, press Enter/)).toBeInTheDocument())
     expect(screen.queryByRole('option')).not.toBeInTheDocument()
   })
+
+  it('says when suggestions fail instead of showing nothing', async () => {
+    mockApiGet.mockImplementation((() => Promise.reject(new TypeError('Failed to fetch'))) as typeof apiGet)
+    const { user, input } = renderSearch()
+
+    await user.type(input, 'witcher')
+
+    expect(await screen.findByRole('listbox')).toHaveTextContent(/press Enter/)
+  })
 })

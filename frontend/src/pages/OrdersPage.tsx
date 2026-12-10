@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
+import { Notice } from '../components/Notice'
 import { OrderStatusBadge } from '../components/orders/OrderStatusBadge'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
 import { Skeleton } from '../components/Skeleton'
@@ -24,12 +25,9 @@ export function OrdersPage() {
           <Skeleton className="h-20" />
         </div>
       ) : orders.isError ? (
-        <p role="alert" className="rounded-md bg-raised px-4 py-3 text-sm">
-          Couldn't load your orders.{' '}
-          <button type="button" onClick={() => orders.refetch()} className="font-medium text-accent hover:underline">
-            Try again
-          </button>
-        </p>
+        <Notice tone="error" error={orders.error} onRetry={() => orders.refetch()}>
+          Couldn't load your orders.
+        </Notice>
       ) : orders.data.data.length === 0 ? (
         <div className="space-y-3">
           <p className="text-muted">No orders yet.</p>

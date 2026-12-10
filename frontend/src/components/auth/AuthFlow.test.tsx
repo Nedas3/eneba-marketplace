@@ -267,4 +267,16 @@ describe('accounts', () => {
       expect(localStorage.getItem(TOKEN_KEY)).toBeNull()
     })
   })
+
+  it('explains when the login check fails instead of logging out', async () => {
+    localStorage.setItem(TOKEN_KEY, 'token-1')
+    mockApi.mockImplementation(((path: string, options?: object) =>
+      path === '/auth/me' ? Promise.reject(new ApiError(503, null)) : fakeApi(path, options)) as typeof apiRequest)
+    renderApp('/account')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Couldn't check your login.")
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('token-1') // a server problem is not a logout
+  })
 })

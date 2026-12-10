@@ -8,6 +8,7 @@ import '@fontsource/metropolis/500.css'
 import '@fontsource/metropolis/700.css'
 import './index.css'
 import { warmUpApi } from './lib/api'
+import { shouldRetry } from './lib/errors'
 import { AuthProvider } from './lib/AuthProvider'
 import { CartProvider } from './lib/CartProvider'
 import { router } from './router'
@@ -15,7 +16,7 @@ import { router } from './router'
 warmUpApi()
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
+  defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false, retry: shouldRetry } },
 })
 
 createRoot(document.getElementById('root')!).render(

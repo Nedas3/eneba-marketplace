@@ -223,4 +223,21 @@ describe('ProductPage', () => {
     expect(await screen.findByRole('heading', { name: 'Product not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Browse the store' })).toHaveAttribute('href', '/store')
   })
+
+  it('explains a server problem and loads the product on Try again', async () => {
+    let down = true
+    mockApiGet.mockImplementation(((path: string) =>
+      down && path === '/products/elden-ring'
+        ? Promise.reject(new ApiError(500, { message: 'Server Error' }))
+        : fakeApi(path)) as typeof apiGet)
+    const user = renderProduct('/product/elden-ring')
+
+    expect(await screen.findByRole('heading', { name: 'Could not load this product' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong on our side.')
+
+    down = false
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('heading', { name: 'ELDEN RING', level: 1 })).toBeInTheDocument()
+  })
 })

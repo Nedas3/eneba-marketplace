@@ -183,4 +183,20 @@ describe('StorePage', () => {
 
     expect(await screen.findByText(/filters we don't understand/)).toBeInTheDocument()
   })
+
+  it('explains a failed product list and loads it on Try again', async () => {
+    let down = true
+    mockApiGet.mockImplementation(((path: string) =>
+      down && path.startsWith('/products') ? Promise.reject(new TypeError('Failed to fetch')) : fakeApi(path)) as typeof apiGet)
+    const user = renderStore('/store')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent("Couldn't load products. Can't reach the server.")
+
+    down = false
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Witcher 3')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })

@@ -8,8 +8,8 @@ export function Skeleton({ className }: { className?: string }) {
 /** Same shape as ProductCard, so the grid doesn't jump when products arrive. */
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-md bg-raised shadow-card">
-      <div className="aspect-[460/215] bg-deep" />
+    <div className="flex flex-col overflow-hidden rounded-sm border border-white/15 bg-deep shadow-card">
+      <div className="aspect-[460/215] bg-white/5" />
       <div className="flex flex-col gap-2 p-3">
         <Skeleton className="h-4 w-4/5" />
         <Skeleton className="h-4 w-1/2" />
