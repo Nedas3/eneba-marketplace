@@ -64,7 +64,7 @@ function Carousel({ title, banners }: { title: string; banners: Banner[] }) {
             {banner.subtitle && <p className="line-clamp-2 text-sm text-muted sm:text-base">{banner.subtitle}</p>}
             <Link
               to={banner.link_url}
-              className="mt-2 inline-flex h-10 w-fit items-center rounded-md bg-accent px-5 text-sm font-bold text-on-accent hover:bg-accent-hover"
+              className="mt-2 inline-flex h-11 w-fit items-center rounded-md bg-accent px-5 text-sm font-bold text-on-accent hover:bg-accent-hover"
             >
               View offers
             </Link>
@@ -76,7 +76,7 @@ function Carousel({ title, banners }: { title: string; banners: Banner[] }) {
         <>
           <ArrowButton side="left" label="Previous slide" onClick={() => go(index - 1)} />
           <ArrowButton side="right" label="Next slide" onClick={() => go(index + 1)} />
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-1 left-1/2 flex -translate-x-1/2">
             {banners.map((banner, i) => (
               <button
                 key={banner.id}
@@ -84,8 +84,16 @@ function Carousel({ title, banners }: { title: string; banners: Banner[] }) {
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={i === index}
                 onClick={() => go(i)}
-                className={cn('h-2 rounded-full transition-all', i === index ? 'w-6 bg-accent' : 'w-2 bg-white/40')}
-              />
+                className="group flex h-11 min-w-8 items-center justify-center px-1"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'h-2 rounded-full transition-all',
+                    i === index ? 'w-6 bg-accent' : 'w-2 bg-white/40 group-hover:bg-white/70',
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>
@@ -101,7 +109,7 @@ function ArrowButton({ side, label, onClick }: { side: 'left' | 'right'; label: 
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-deep/70 text-xl hover:bg-surface sm:flex',
+        'absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-deep/70 text-xl hover:bg-surface sm:flex',
         side === 'left' ? 'left-3' : 'right-3',
       )}
     >

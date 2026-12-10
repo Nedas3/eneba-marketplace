@@ -62,6 +62,7 @@ function renderApp(url: string) {
         ),
         children: [
           { path: '/', element: <h1>Home</h1> },
+          { path: '/orders', element: <h1>Orders page</h1> },
           { path: '/login', element: <LoginPage /> },
           { path: '/register', element: <RegisterPage /> },
           {
@@ -205,5 +206,65 @@ describe('accounts', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe('phone account menu', () => {
+    async function openMenu(user: ReturnType<typeof userEvent.setup>) {
+      const toggle = await screen.findByRole('button', { name: 'Account menu, Demo User' })
+      await user.click(toggle)
+      const menu = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+      expect(menu).not.toBeNull()
+      return { toggle, menu: within(menu as HTMLElement) }
+    }
+
+    beforeEach(() => localStorage.setItem(TOKEN_KEY, 'token-1'))
+
+    it('opens with Orders, Account and Log out, and closes on Escape', async () => {
+      const { user } = renderApp('/')
+      const { toggle, menu } = await openMenu(user)
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(menu.getByText('Demo User')).toBeInTheDocument()
+      expect(menu.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders')
+      expect(menu.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account')
+      expect(menu.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+
+      await user.keyboard('{Escape}')
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(toggle).toHaveFocus()
+      expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).toBeNull()
+    })
+
+    it('closes on a tap outside it', async () => {
+      const { user } = renderApp('/')
+      const { toggle } = await openMenu(user)
+
+      await user.click(screen.getByRole('heading', { name: 'Home' }))
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes after choosing a page', async () => {
+      const { user, router } = renderApp('/')
+      const { toggle, menu } = await openMenu(user)
+
+      await user.click(menu.getByRole('link', { name: 'Orders' }))
+
+      expect(await screen.findByRole('heading', { name: 'Orders page' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/orders')
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('logs out', async () => {
+      const { user, router } = renderApp('/orders')
+      const { menu } = await openMenu(user)
+
+      await user.click(menu.getByRole('button', { name: 'Log out' }))
+
+      expect(await nav().findByRole('link', { name: 'Log in' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/')
+      expect(localStorage.getItem(TOKEN_KEY)).toBeNull()
+    })
   })
 })

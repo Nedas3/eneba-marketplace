@@ -20,7 +20,7 @@ export function AccountPage() {
         <dd>{user.email}</dd>
       </dl>
       <p>
-        <Link to="/orders" className="font-medium text-accent hover:underline">
+        <Link to="/orders" className="inline-flex h-11 items-center font-medium text-accent hover:underline">
           Order history
         </Link>
       </p>

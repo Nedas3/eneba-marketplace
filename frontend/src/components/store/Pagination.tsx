@@ -53,7 +53,7 @@ function PageLink({
   children: ReactNode
 }) {
   const className = cn(
-    'flex size-10 items-center justify-center rounded-md text-sm font-bold',
+    'flex size-11 items-center justify-center rounded-md text-sm font-bold',
     active ? 'bg-accent text-on-accent' : 'bg-raised hover:bg-surface',
     href === null && 'pointer-events-none opacity-40',
   )

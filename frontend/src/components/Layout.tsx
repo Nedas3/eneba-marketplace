@@ -13,12 +13,12 @@ export function Layout() {
       <header className="bg-surface shadow-card">
         {/* On phones the search box wraps onto its own row under the logo. */}
         <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
-          <Link to="/" className="text-2xl font-bold tracking-tight">
+          <Link to="/" className="flex h-11 items-center text-2xl font-bold tracking-tight">
             playkeys<span className="text-accent">.</span>
           </Link>
           <NavLink
             to="/store"
-            className={({ isActive }) => `text-sm font-bold hover:text-accent ${isActive ? 'text-accent' : ''}`}
+            className={({ isActive }) => `flex h-11 items-center text-sm font-bold hover:text-accent ${isActive ? 'text-accent' : ''}`}
           >
             Store
           </NavLink>

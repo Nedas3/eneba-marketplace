@@ -66,7 +66,7 @@ export function CheckoutPage() {
       <title>Checkout | playkeys</title>
       <h1 className="text-2xl font-bold">Checkout</h1>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3">
           <h2 className="text-lg font-bold">Review your order</h2>
           <ul aria-label="Order review" className="divide-y divide-line rounded-md bg-raised">
@@ -90,7 +90,7 @@ export function CheckoutPage() {
               </li>
             ))}
           </ul>
-          <Link to="/cart" className="inline-block text-sm text-accent hover:underline">
+          <Link to="/cart" className="inline-flex h-11 items-center text-sm text-accent hover:underline">
             Edit cart
           </Link>
         </div>
@@ -112,7 +112,7 @@ export function CheckoutPage() {
             {METHODS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-start gap-3 rounded-md bg-raised px-3 py-2 has-checked:outline-2 has-checked:outline-accent"
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md bg-raised px-3 py-2.5 has-checked:outline-2 has-checked:outline-accent"
               >
                 <input
                   type="radio"

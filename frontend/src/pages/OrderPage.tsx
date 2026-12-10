@@ -38,7 +38,7 @@ export function OrderPage() {
         <title>Order not found | playkeys</title>
         <h1 className="text-2xl font-bold">{notFound ? 'Order not found' : "Couldn't load this order"}</h1>
         {notFound ? (
-          <Link to="/orders" className="font-medium text-accent hover:underline">
+          <Link to="/orders" className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
             See your orders
           </Link>
         ) : (
@@ -84,7 +84,7 @@ function OrderView({ order, justPaid }: { order: Order; justPaid: boolean }) {
             <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
               <div className="min-w-0 flex-1">
                 {item.product.slug ? (
-                  <Link to={`/product/${item.product.slug}`} className="font-bold hover:text-accent">
+                  <Link to={`/product/${item.product.slug}`} className="-my-3 inline-block py-3 font-bold hover:text-accent">
                     {item.product.name}
                   </Link>
                 ) : (
@@ -128,7 +128,7 @@ function StatusNote({ order }: { order: Order }) {
   const note = (text: string, link: { to: string; label: string }) => (
     <p className="rounded-md bg-raised px-4 py-3 text-sm">
       {text}{' '}
-      <Link to={link.to} className="font-medium text-accent hover:underline">
+      <Link to={link.to} className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
         {link.label}
       </Link>
     </p>

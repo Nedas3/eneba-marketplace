@@ -56,11 +56,11 @@ export function OfferList({ product, offers }: { product: CartProduct; offers: O
 function OfferRow({ product, offer, best }: { product: CartProduct; offer: Offer; best: boolean }) {
   return (
     <li className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md bg-raised px-4 py-3">
-      <div className="min-w-40 flex-1">
+      <div className="min-w-0 flex-1 sm:min-w-40">
         <p className="flex items-center gap-2 font-bold">
           {offer.seller.name}
           {best && (
-            <span className="rounded-sm bg-success px-1.5 py-0.5 text-xs leading-none text-deep">Best price</span>
+            <span className="rounded-sm bg-success px-1.5 py-0.5 text-xs leading-none whitespace-nowrap text-deep">Best price</span>
           )}
         </p>
         <p className="text-xs text-muted">
@@ -68,25 +68,37 @@ function OfferRow({ product, offer, best }: { product: CartProduct; offer: Offer
           {offer.seller.completed_sales.toLocaleString('en-IE')} sales
         </p>
       </div>
-      <div className="flex gap-1 text-xs text-muted">
+      <div className="flex shrink-0 gap-1 text-xs text-muted">
         <span className="rounded-sm bg-white/10 px-1.5 py-0.5">{offer.platform.name}</span>
         <span className="rounded-sm bg-white/10 px-1.5 py-0.5">{offer.region.name}</span>
       </div>
-      <p className={cn('w-24 text-xs', offer.stock <= LOW_STOCK ? 'text-accent' : 'text-success')}>
-        {offer.stock <= LOW_STOCK ? `Only ${offer.stock} left` : 'In stock'}
-      </p>
-      <p className="w-24 text-right text-xl font-bold">{formatPrice(offer.price_cents)}</p>
-      <AddToCartButton
-        offer={{
-          offer_id: offer.id,
-          price_cents: offer.price_cents,
-          stock: offer.stock,
-          product: { slug: product.slug, name: product.name, type: product.type, cover_image_url: product.cover_image_url },
-          seller: { name: offer.seller.name, rating: offer.seller.rating },
-          platform: offer.platform,
-          region: offer.region,
-        }}
-      />
+      <div className="flex w-full items-center gap-4 sm:w-auto sm:gap-6">
+        <p
+          className={cn(
+            'flex-1 text-xs whitespace-nowrap sm:w-24 sm:flex-none',
+            offer.stock <= LOW_STOCK ? 'text-accent' : 'text-success',
+          )}
+        >
+          {offer.stock <= LOW_STOCK ? `Only ${offer.stock} left` : 'In stock'}
+        </p>
+        <p className="w-24 text-right text-xl font-bold">{formatPrice(offer.price_cents)}</p>
+        <AddToCartButton
+          offer={{
+            offer_id: offer.id,
+            price_cents: offer.price_cents,
+            stock: offer.stock,
+            product: {
+              slug: product.slug,
+              name: product.name,
+              type: product.type,
+              cover_image_url: product.cover_image_url,
+            },
+            seller: { name: offer.seller.name, rating: offer.seller.rating },
+            platform: offer.platform,
+            region: offer.region,
+          }}
+        />
+      </div>
     </li>
   )
 }
@@ -112,7 +124,7 @@ function Choice({
       aria-pressed={selected}
       onClick={() => onChange(next)}
       className={cn(
-        'h-8 rounded-md px-3 text-sm font-medium transition-colors',
+        'h-11 rounded-md px-3 text-sm font-medium transition-colors sm:h-9',
         selected ? 'bg-accent text-on-accent' : 'bg-raised hover:bg-surface',
       )}
     >

@@ -21,7 +21,7 @@ export function ProductPage() {
     return (
       <div className="space-y-4">
         <ServerWakeNotice loading />
-        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
           <Skeleton className="aspect-video" />
           <Skeleton className="h-64" />
         </div>
@@ -57,7 +57,7 @@ function ProductView({ product }: { product: ProductDetail }) {
     <article className="space-y-10">
       <title>{`${product.name} | playkeys`}</title>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Gallery name={product.name} cover={product.cover_image_url} screenshots={product.screenshots} />
 
         <aside className="space-y-4 self-start rounded-md bg-deep p-6 shadow-card">
@@ -85,7 +85,7 @@ function ProductView({ product }: { product: ProductDetail }) {
                 <Price cents={product.lowest_price_cents} retailCents={product.retail_price_cents} className="mt-1" />
                 <a
                   href="#offers"
-                  className="mt-4 flex h-10 items-center justify-center rounded-md bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover"
+                  className="mt-4 flex h-11 items-center justify-center rounded-md bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover"
                 >
                   Compare offers
                 </a>
@@ -104,7 +104,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         )}
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         {product.description && (
           <section className="space-y-3">
             <h2 className="text-xl font-bold">About</h2>
@@ -123,7 +123,7 @@ function ProductView({ product }: { product: ProductDetail }) {
               {product.genres.length > 0 && (
                 <span className="flex flex-wrap gap-x-2">
                   {product.genres.map((genre) => (
-                    <Link key={genre.slug} to={`/store?genre=${genre.slug}`} className="text-accent hover:underline">
+                    <Link key={genre.slug} to={`/store?genre=${genre.slug}`} className="-my-3 inline-block py-3 text-accent hover:underline">
                       {genre.name}
                     </Link>
                   ))}

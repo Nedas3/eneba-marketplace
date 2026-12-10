@@ -25,7 +25,7 @@ export function SortSelect({
       <select
         value={current}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 rounded-md bg-raised px-3 text-sm font-medium text-text outline-none focus:ring-2 focus:ring-accent"
+        className="h-11 rounded-md bg-raised px-3 text-sm font-medium text-text outline-none focus:ring-2 focus:ring-accent"
       >
         {SORTS.filter((sort) => searching || sort.value !== 'relevance').map((sort) => (
           <option key={sort.value} value={sort.value} className="bg-deep">

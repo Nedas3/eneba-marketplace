@@ -26,7 +26,7 @@ export function ProductRow({ block, seeAllHref }: { block: HomepageBlock; seeAll
         <h2 id={headingId} className="text-xl font-bold">
           {block.title}
         </h2>
-        <Link to={seeAllHref} className="text-sm font-medium text-accent hover:underline">
+        <Link to={seeAllHref} className="flex h-11 items-center px-1 text-sm font-medium text-accent hover:underline">
           See all
         </Link>
         <div className="ml-auto hidden gap-2 sm:flex">

@@ -21,7 +21,7 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={cn(
-          'h-10 w-full rounded-md bg-black/20 px-3 text-sm shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent',
+          'h-11 w-full rounded-md bg-black/20 px-3 text-sm shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent',
           error && 'ring-2 ring-danger',
         )}
         {...input}

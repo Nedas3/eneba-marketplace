@@ -120,7 +120,7 @@ export function SearchBox() {
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        className="h-10 w-full rounded-md bg-black/20 pr-4 pl-10 text-sm text-text shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
+        className="h-11 w-full rounded-md bg-black/20 pr-4 pl-10 text-sm text-text shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
       />
 
       {showList && (

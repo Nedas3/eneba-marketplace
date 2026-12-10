@@ -78,7 +78,7 @@ export function LoginPage() {
             setEmail(DEMO.email)
             setPassword(DEMO.password)
           }}
-          className="font-medium text-accent hover:underline"
+          className="h-11 px-1 font-medium text-accent hover:underline"
         >
           Fill in
         </button>
@@ -86,7 +86,7 @@ export function LoginPage() {
 
       <p className="text-sm text-muted">
         New here?{' '}
-        <Link to={`/register?next=${encodeURIComponent(next)}`} className="font-medium text-accent hover:underline">
+        <Link to={`/register?next=${encodeURIComponent(next)}`} className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
           Create an account
         </Link>
       </p>

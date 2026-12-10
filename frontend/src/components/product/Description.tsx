@@ -16,7 +16,7 @@ export function Description({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="text-sm font-medium text-accent hover:underline"
+          className="inline-flex h-11 items-center text-sm font-medium text-accent hover:underline"
         >
           {expanded ? 'Show less' : 'Show more'}
         </button>

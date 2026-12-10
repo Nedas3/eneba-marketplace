@@ -28,11 +28,11 @@ export function RouteError() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="h-10 rounded-md bg-accent px-5 text-sm font-bold text-on-accent hover:bg-accent-hover"
+          className="h-11 rounded-md bg-accent px-5 text-sm font-bold text-on-accent hover:bg-accent-hover"
         >
           Reload
         </button>
-        <Link to="/" reloadDocument className="flex h-10 items-center rounded-md bg-raised px-5 text-sm font-bold hover:bg-surface">
+        <Link to="/" reloadDocument className="flex h-11 items-center rounded-md bg-raised px-5 text-sm font-bold hover:bg-surface">
           Go to homepage
         </Link>
       </div>

@@ -10,7 +10,7 @@ export function CartLink() {
     <Link
       to="/cart"
       aria-label={shown > 0 ? `Cart, ${shown} ${shown === 1 ? 'item' : 'items'}` : 'Cart'}
-      className="relative flex size-10 items-center justify-center rounded-md hover:text-accent"
+      className="relative flex size-11 items-center justify-center rounded-md hover:text-accent"
     >
       <svg viewBox="0 0 24 24" aria-hidden className="size-6 fill-none stroke-current stroke-[1.8]">
         <path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2" strokeLinecap="round" strokeLinejoin="round" />

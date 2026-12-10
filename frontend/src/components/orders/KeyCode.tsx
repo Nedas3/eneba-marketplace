@@ -34,7 +34,7 @@ export function KeyCode({ code, label }: { code: string; label: string }) {
         <button
           type="button"
           onClick={() => setRevealed(true)}
-          className="text-sm font-medium text-accent hover:underline"
+          className="h-11 rounded-md px-2 text-sm font-medium text-accent hover:underline"
           aria-label={`Reveal ${label}`}
         >
           Reveal key
@@ -51,7 +51,7 @@ export function KeyCode({ code, label }: { code: string; label: string }) {
       <button
         type="button"
         onClick={copyCode}
-        className="text-sm font-medium text-accent hover:underline"
+        className="h-11 rounded-md px-2 text-sm font-medium text-accent hover:underline"
         aria-label={copy === 'idle' ? `Copy ${label}` : undefined}
       >
         {copy === 'copied' ? 'Copied ✓' : copy === 'failed' ? "Couldn't copy" : 'Copy'}

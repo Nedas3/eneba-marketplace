@@ -40,7 +40,7 @@ export function PriceFilter({
   }
 
   const inputClass =
-    'h-10 w-full min-w-0 rounded-md bg-black/20 px-3 text-sm shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent'
+    'h-11 w-full min-w-0 rounded-md bg-black/20 px-3 text-sm shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent'
 
   return (
     <form onSubmit={onSubmit} className="space-y-2">

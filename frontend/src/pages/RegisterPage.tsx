@@ -73,7 +73,7 @@ export function RegisterPage() {
 
       <p className="text-sm text-muted">
         Already have an account?{' '}
-        <Link to={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-accent hover:underline">
+        <Link to={`/login?next=${encodeURIComponent(next)}`} className="-my-3 inline-block py-3 font-medium text-accent hover:underline">
           Log in
         </Link>
       </p>
