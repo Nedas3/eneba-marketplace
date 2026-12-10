@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\HomepageController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderPaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SearchController;
@@ -34,10 +35,12 @@ Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
 
 // Checkout: turns the cart into an unpaid order and holds its keys (see CheckoutService).
 Route::post('/checkout', CheckoutController::class)->middleware(['auth:sanctum', 'throttle:20,1']);
-// Simulated payment of an unpaid order (see OrderPaymentService). Buyer only.
-Route::post('/orders/{order}/pay', OrderPaymentController::class)
-    ->whereNumber('order')
-    ->middleware(['auth:sanctum', 'throttle:20,1']);
+// Orders: history, order page (keys once paid) and simulated payment. Buyer only.
+Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
+    Route::get('/', [OrderController::class, 'index']);
+    Route::get('/{order}', [OrderController::class, 'show'])->whereNumber('order');
+    Route::post('/{order}/pay', OrderPaymentController::class)->whereNumber('order')->middleware('throttle:20,1');
+});
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product:slug}', [ProductController::class, 'show']);

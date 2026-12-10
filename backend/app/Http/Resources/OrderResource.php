@@ -5,12 +5,14 @@ namespace App\Http\Resources;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ProductKey;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * An order with its lines. Expects items (with product:id,slug,cover_image_url)
  * loaded. Status is the current one: an unpaid order past its hold is expired.
+ * Key codes are included only for a paid order whose items.keys were loaded.
  *
  * @mixin Order
  */
@@ -44,6 +46,11 @@ class OrderResource extends JsonResource
                 'unit_price_cents' => $item->unit_price_cents,
                 'quantity' => $item->quantity,
                 'line_total_cents' => $item->unit_price_cents * $item->quantity,
+                // Only on the order page of a paid order (OrderController::show loads them).
+                'keys' => $this->when(
+                    $status === OrderStatus::Fulfilled && $item->relationLoaded('keys'),
+                    fn () => $item->keys->map(fn (ProductKey $key) => ['id' => $key->id, 'code' => $key->code])->all(),
+                ),
             ])->all(),
         ];
     }
