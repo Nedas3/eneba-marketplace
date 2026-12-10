@@ -8,6 +8,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use RuntimeException;
 
 /**
@@ -20,8 +22,11 @@ use RuntimeException;
  * database is remote, and one query per row took minutes, longer than Render
  * waits for the app to start.
  *
- * Offers are generated with a fixed random seed (mt_srand), so every run
- * produces the same catalog. No Faker: it is a dev dependency and this seeder
+ * Offers are generated from a fixed random seed with the seeder's own
+ * generator, so every run produces the same catalog. (Not the global
+ * mt_rand: anything else in the process can reseed it, e.g. Faker reseeds it
+ * when its generator is garbage-collected. Same numbers as mt_srand(2027).)
+ * No Faker: it is a dev dependency and this seeder
  * also runs in production.
  *
  * Simulated on purpose (documented in the README): sellers, offer prices, stock,
@@ -29,6 +34,10 @@ use RuntimeException;
  */
 class CatalogSeeder extends Seeder
 {
+    private const RANDOM_SEED = 2027;
+
+    private Randomizer $random;
+
     private const PLATFORMS = [
         'steam' => 'Steam',
         'xbox' => 'Xbox',
@@ -62,7 +71,7 @@ class CatalogSeeder extends Seeder
 
     public function run(): void
     {
-        mt_srand(2027);
+        $this->random = new Randomizer(new Mt19937(self::RANDOM_SEED));
 
         $steam = $this->readFixture(FetchSteamCatalog::FIXTURE_PATH)['products'];
         $extra = $this->readFixture('data/extra-products.json')['products'];
@@ -231,12 +240,12 @@ class CatalogSeeder extends Seeder
         $keyCounts = [];   // offer identity → number of keys
 
         foreach ($catalog as $product) {
-            $soldOut = mt_rand(1, 100) <= 4;            // a few products are fully out of stock
+            $soldOut = $this->random->getInt(1, 100) <= 4;            // a few products are fully out of stock
             $sellers = $this->shuffled($sellerIds);
 
             foreach ($this->variantsFor($product['type'], $product['platform']) as $index => [$platform, $region]) {
                 // The main variant always has 2 sellers, so every product page has offers to compare.
-                foreach (array_splice($sellers, 0, $index === 0 ? 2 : mt_rand(1, 2)) as $sellerId) {
+                foreach (array_splice($sellers, 0, $index === 0 ? 2 : $this->random->getInt(1, 2)) as $sellerId) {
                     $offer = [
                         'product_id' => $product['id'],
                         'seller_id' => $sellerId,
@@ -247,7 +256,7 @@ class CatalogSeeder extends Seeder
                         'updated_at' => $now,
                     ];
                     $offers[] = $offer;
-                    $keyCounts[$this->offerIdentity($offer)] = $soldOut || mt_rand(1, 100) <= 10 ? 0 : mt_rand(1, 12);
+                    $keyCounts[$this->offerIdentity($offer)] = $soldOut || $this->random->getInt(1, 100) <= 10 ? 0 : $this->random->getInt(1, 12);
                 }
             }
         }
@@ -291,14 +300,14 @@ class CatalogSeeder extends Seeder
         }
 
         $variants = [['steam', 'global']];
-        if (mt_rand(1, 100) <= 50) {
+        if ($this->random->getInt(1, 100) <= 50) {
             $variants[] = ['steam', 'europe'];
         }
         if ($type === ProductType::Game->value) {
-            if (mt_rand(1, 100) <= 35) {
-                $variants[] = ['xbox', mt_rand(0, 1) ? 'global' : 'north-america'];
+            if ($this->random->getInt(1, 100) <= 35) {
+                $variants[] = ['xbox', $this->random->getInt(0, 1) ? 'global' : 'north-america'];
             }
-            if (mt_rand(1, 100) <= 30) {
+            if ($this->random->getInt(1, 100) <= 30) {
                 $variants[] = ['playstation', 'europe'];
             }
         }
@@ -309,7 +318,7 @@ class CatalogSeeder extends Seeder
     /** Marketplace price: 45–100% of retail, slightly cheaper for regional keys, ending in 9. */
     private function offerPrice(int $retailCents, string $region): int
     {
-        $factor = mt_rand(45, 100) / 100 - ($region === 'global' ? 0 : 0.03);
+        $factor = $this->random->getInt(45, 100) / 100 - ($region === 'global' ? 0 : 0.03);
         $cents = (int) round($retailCents * max($factor, 0.3));
 
         return max(99, intdiv($cents, 10) * 10 + 9);
@@ -318,7 +327,7 @@ class CatalogSeeder extends Seeder
     /** Popularity (Steam owner estimate) → a plausible marketplace sales count. */
     private function salesCount(int $popularity): int
     {
-        return intdiv($popularity, 10_000) + mt_rand(0, 50);
+        return intdiv($popularity, 10_000) + $this->random->getInt(0, 50);
     }
 
     /** Fake key in the usual XXXXX-XXXXX-XXXXX format. */
@@ -338,9 +347,9 @@ class CatalogSeeder extends Seeder
      */
     private function shuffled(array $items): array
     {
-        // Fisher–Yates with mt_rand so the result follows the fixed seed.
+        // Fisher–Yates with the seeded generator so the result follows the fixed seed.
         for ($i = count($items) - 1; $i > 0; $i--) {
-            $j = mt_rand(0, $i);
+            $j = $this->random->getInt(0, $i);
             [$items[$i], $items[$j]] = [$items[$j], $items[$i]];
         }
 
