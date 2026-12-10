@@ -163,3 +163,23 @@ export interface CheckoutConflict {
   changes: CheckoutChange[]
   cart: Cart
 }
+
+/** GET /api/orders item (never contains key codes). */
+export interface OrderSummary {
+  id: number
+  status: OrderStatus
+  total_cents: number
+  created_at: string
+  paid_at: string | null
+  key_count: number
+  /** The first few product names; more_products says how many were left out. */
+  product_names: string[]
+  more_products: number
+  cover_image_url: string | null
+}
+
+/** GET /api/orders */
+export interface OrderListResponse {
+  data: OrderSummary[]
+  meta: { current_page: number; last_page: number; total: number }
+}

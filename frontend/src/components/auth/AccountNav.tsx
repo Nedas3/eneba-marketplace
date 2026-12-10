@@ -26,6 +26,9 @@ export function AccountNav() {
 
   return (
     <nav aria-label="Account" className="flex items-center gap-2">
+      <Link to="/orders" className="flex h-10 items-center rounded-md px-3 text-sm font-bold hover:text-accent">
+        Orders
+      </Link>
       <Link to="/account" className="flex h-10 max-w-40 items-center gap-2 rounded-md px-3 text-sm font-bold hover:text-accent">
         <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-raised text-xs">
           {user.name.charAt(0).toUpperCase()}

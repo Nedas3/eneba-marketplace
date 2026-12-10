@@ -39,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!next) {
         queryClient.removeQueries({ queryKey: ['me'] })
         queryClient.removeQueries({ queryKey: ['cart'] })
+        // Orders hold key codes: don't keep them in memory after logout.
+        queryClient.removeQueries({ queryKey: ['orders'] })
+        queryClient.removeQueries({ queryKey: ['order'] })
       }
     },
     [queryClient],

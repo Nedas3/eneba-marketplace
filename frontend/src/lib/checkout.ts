@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { ApiError, apiRequest } from './api'
 import { useAuth } from './authContext'
 import { formatPrice } from './format'
+import type { OrderPageState } from '../pages/OrderPage'
 import type { Cart, CartLine, CheckoutChange, CheckoutConflict, Order } from './types'
 
 /** Test payment methods of the fake provider (like Stripe's test cards). */
@@ -75,7 +76,7 @@ export function useCheckout() {
       // The server removed the bought offers from the cart.
       void queryClient.invalidateQueries({ queryKey: ['cart'] })
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
-      navigate(`/orders/${paid.data.id}`)
+      navigate(`/orders/${paid.data.id}`, { state: { justPaid: true } satisfies OrderPageState })
     } catch (error) {
       const next = describeFailure(error)
       if (next.kind !== 'error' || (error instanceof ApiError && error.status === 422)) attemptKey.current = null

@@ -1,8 +1,8 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import { useAuth } from '../lib/authContext'
 
-/** Protected (see router). Order history is added here with checkout in Phase 6. */
+/** Protected (see router): account details, link to order history, logout. */
 export function AccountPage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -19,6 +19,11 @@ export function AccountPage() {
         <dt className="text-muted">Email</dt>
         <dd>{user.email}</dd>
       </dl>
+      <p>
+        <Link to="/orders" className="font-medium text-accent hover:underline">
+          Order history
+        </Link>
+      </p>
       <Button
         variant="secondary"
         onClick={async () => {

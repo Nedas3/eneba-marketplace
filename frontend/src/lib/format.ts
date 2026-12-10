@@ -11,3 +11,10 @@ const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'shor
 export function formatDate(isoDate: string): string {
   return longDate.format(new Date(`${isoDate}T00:00:00Z`))
 }
+
+const dateTime = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+/** ISO timestamp → "10 Dec 2026, 11:16" in the visitor's time zone. */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso))
+}
