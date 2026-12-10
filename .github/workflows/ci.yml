@@ -33,7 +33,18 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
-      - run: php artisan test
+      - name: No debug output left in code or tests
+        run: |
+          if grep -rnE '\b(dd|dump|var_dump|print_r)\(|fwrite\(STDERR' app tests routes database; then
+            echo "Remove the debug output above."; exit 1
+          fi
+      - name: Tests in random order
+        # A new order every run catches tests that only pass after (or before) another one.
+        # The seed is printed so a failing order can be replayed exactly.
+        run: |
+          SEED=$(( (RANDOM << 15) | RANDOM ))
+          echo "Test order seed: $SEED (replay: php artisan test --order-by=random --random-order-seed=$SEED)"
+          php artisan test --order-by=random --random-order-seed="$SEED"
 
   frontend:
     runs-on: ubuntu-latest

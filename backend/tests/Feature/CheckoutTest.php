@@ -180,10 +180,7 @@ class CheckoutTest extends TestCase
 
         Sanctum::actingAs($second);
         $this->toCart($offer, 2, $second);
-        fwrite(STDERR, json_encode(['keys' => DB::select('select id, order_item_id, reserved_until, sold_at, now() as db_now from product_keys'), 'orders' => DB::select('select id, user_id, status from orders')]).PHP_EOL);
-        $r = $this->checkout();
-        fwrite(STDERR, $r->getContent().PHP_EOL);
-        $r->assertStatus(409)->assertJsonPath('changes.0.available', 1);
+        $this->checkout()->assertStatus(409)->assertJsonPath('changes.0.available', 1);
 
         // 15 minutes later the first hold has ended by itself.
         $this->travel(CheckoutService::RESERVATION_MINUTES + 1)->minutes();
