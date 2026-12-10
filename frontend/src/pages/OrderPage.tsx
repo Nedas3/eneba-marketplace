@@ -81,7 +81,7 @@ function OrderView({ order, justPaid }: { order: Order; justPaid: boolean }) {
 
       <ul aria-label="Order items" className="space-y-3">
         {order.items.map((item) => (
-          <li key={item.id} className="space-y-3 rounded-md bg-raised p-4">
+          <li key={item.id} className="space-y-3 rounded-sm border border-line bg-deep p-4">
             <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
               <div className="min-w-0 flex-1">
                 {item.product.slug ? (

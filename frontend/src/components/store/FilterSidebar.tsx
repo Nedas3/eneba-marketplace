@@ -22,15 +22,16 @@ export function FilterSidebar({
   const toChoices = (list: { slug: string; name: string }[] = []): FilterChoice[] =>
     list.map((item) => ({ value: item.slug, label: item.name }))
 
-  const groups: { key: ListParam; title: string; choices: FilterChoice[]; visibleCount?: number }[] = [
-    { key: 'platform', title: 'Platforms', choices: toChoices(options?.platforms) },
+  const groups: { key: ListParam; title: string; choices: FilterChoice[]; visibleCount?: number; placeholderRows?: number }[] = [
+    { key: 'platform', title: 'Platforms', choices: toChoices(options?.platforms), placeholderRows: 5 },
     {
       key: 'type',
       title: 'Product type',
       choices: (options?.types ?? []).map((type) => ({ value: type.value, label: type.label })),
+      placeholderRows: 4,
     },
-    { key: 'genre', title: 'Genres', choices: toChoices(options?.genres), visibleCount: 8 },
-    { key: 'region', title: 'Regions', choices: toChoices(options?.regions) },
+    { key: 'genre', title: 'Genres', choices: toChoices(options?.genres), visibleCount: 8, placeholderRows: 9 },
+    { key: 'region', title: 'Regions', choices: toChoices(options?.regions), placeholderRows: 3 },
   ]
 
   return (
@@ -52,6 +53,7 @@ export function FilterSidebar({
           counts={facets?.[group.key]}
           onToggle={(value) => onToggle(group.key, value)}
           visibleCount={group.visibleCount}
+          placeholderRows={group.placeholderRows}
         />
       ))}
     </div>

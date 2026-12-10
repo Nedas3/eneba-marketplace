@@ -13,7 +13,7 @@ export function AccountPage() {
     <section className="max-w-xl space-y-6">
       <title>Your account | playkeys</title>
       <h1 className="text-2xl font-bold">Your account</h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-md bg-raised p-6 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-sm border border-line bg-deep p-6 text-sm">
         <dt className="text-muted">Name</dt>
         <dd>{user.name}</dd>
         <dt className="text-muted">Email</dt>

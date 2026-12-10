@@ -67,11 +67,10 @@ export function StorePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">{q ? `Results for “${q}”` : 'All products'}</h1>
-          {data && (
-            <p className="text-sm text-muted" aria-live="polite">
-              {total.toLocaleString('en-IE')} {total === 1 ? 'result' : 'results'}
-            </p>
-          )}
+          {/* Always there (empty while loading): the grid below doesn't jump, and the count is announced. */}
+          <p className="min-h-5 text-sm text-muted" aria-live="polite">
+            {data && `${total.toLocaleString('en-IE')} ${total === 1 ? 'result' : 'results'}`}
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="secondary" className="lg:hidden" onClick={() => setFiltersOpen(true)}>

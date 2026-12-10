@@ -67,7 +67,7 @@ export function CheckoutPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3">
           <h2 className="text-lg font-bold">Review your order</h2>
-          <ul aria-label="Order review" className="divide-y divide-line rounded-md bg-raised">
+          <ul aria-label="Order review" className="divide-y divide-line rounded-sm border border-line bg-deep">
             {cart.items.map((line) => (
               <li key={line.offer_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export function CheckoutPage() {
                     {line.platform.name} · {line.region.name} · Sold by {line.seller.name}
                   </p>
                   {!line.available && (
-                    <p className="text-xs font-medium text-danger">
+                    <p className="text-xs font-medium text-danger-text">
                       {line.stock === 0 ? 'Sold out' : `Only ${line.stock} left`}
                     </p>
                   )}
@@ -110,7 +110,7 @@ export function CheckoutPage() {
             {METHODS.map((option) => (
               <label
                 key={option.value}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md bg-raised px-3 py-2.5 has-checked:outline-2 has-checked:outline-accent"
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-sm border border-line bg-deep px-3 py-2.5 has-checked:outline-2 has-checked:outline-accent"
               >
                 <input
                   type="radio"
@@ -153,7 +153,7 @@ function CheckoutMessage({ state }: { state: CheckoutState }) {
 
   if (state.kind === 'changed') {
     return (
-      <div role="alert" className="space-y-1 rounded-md bg-raised px-3 py-2 text-sm">
+      <div role="alert" className="space-y-1 rounded-sm border border-danger/70 bg-danger/15 px-3 py-2 text-sm">
         <p className="font-bold">Your cart changed. Please check it and press Pay again.</p>
         <ul className="list-disc pl-5 text-muted">
           {state.changes.map((change) => (
@@ -165,7 +165,7 @@ function CheckoutMessage({ state }: { state: CheckoutState }) {
   }
 
   return (
-    <p role="alert" className="rounded-md bg-raised px-3 py-2 text-sm text-danger">
+    <p role="alert" className="rounded-sm border border-danger/70 bg-danger/15 px-3 py-2 text-sm">
       {state.message}
     </p>
   )

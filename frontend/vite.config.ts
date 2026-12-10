@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Tests get CSS as empty strings, except index.css: the contrast test reads the theme colours from it.
+    css: { include: [/src\/index\.css/] },
   },
 })

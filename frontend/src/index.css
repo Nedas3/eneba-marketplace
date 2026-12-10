@@ -16,7 +16,8 @@
   --color-text: #ffffff;
   --color-muted: #b3aac9;
   --color-success: #23c299;
-  --color-danger: #d32252; /* discount ribbons, errors */
+  --color-danger: #d32252; /* error borders and fills (not text: too dark on purple) */
+  --color-danger-text: #ff9cb0; /* red text: at least 5.1:1 on every background we use */
   --color-line: rgb(255 255 255 / 0.1);
 
   /* Eneba loads Metropolis Regular, Medium and Bold: use font-normal/medium/bold. */
@@ -30,4 +31,15 @@
 
 body {
   @apply bg-page text-text font-sans antialiased;
+}
+
+/* Keyboard focus: one clear yellow outline on everything (mouse clicks don't show it). */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The skip link moves focus to <main>; no outline around the whole page for that. */
+main:focus {
+  outline: none;
 }

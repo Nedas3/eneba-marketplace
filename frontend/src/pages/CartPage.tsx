@@ -138,10 +138,10 @@ function CartLineRow({ line }: { line: CartLine }) {
   const productUrl = `/product/${line.product.slug}?platform=${line.platform.slug}&region=${line.region.slug}`
 
   return (
-    <li className="flex flex-wrap gap-x-4 gap-y-3 rounded-md bg-raised p-4 sm:flex-nowrap">
+    <li className="flex flex-wrap gap-x-4 gap-y-3 rounded-sm border border-line bg-deep p-4 sm:flex-nowrap">
       <Link to={productUrl} className="flex min-h-11 w-20 shrink-0 items-start sm:w-28" tabIndex={-1} aria-hidden>
         {line.product.cover_image_url ? (
-          <img src={line.product.cover_image_url} alt="" className="aspect-[460/215] w-full rounded-sm object-cover" />
+          <img src={line.product.cover_image_url} alt="" loading="lazy" decoding="async" className="aspect-[460/215] w-full rounded-sm object-cover" />
         ) : (
           <div className="aspect-[460/215] w-full rounded-sm bg-surface" />
         )}
@@ -155,14 +155,14 @@ function CartLineRow({ line }: { line: CartLine }) {
           {line.platform.name} · {line.region.name} · Sold by {line.seller.name}
         </p>
         {line.stock === 0 ? (
-          <p className="text-xs font-medium text-danger">Sold out</p>
+          <p className="text-xs font-medium text-danger-text">Sold out</p>
         ) : (
           !line.available && (
             <p className="text-xs font-medium text-accent">Only {line.stock} left. Lower the quantity to buy it.</p>
           )
         )}
         {error && (
-          <p role="alert" className="text-xs text-danger">
+          <p role="alert" className="text-xs text-danger-text">
             {error}
           </p>
         )}

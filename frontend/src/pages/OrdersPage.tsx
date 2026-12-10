@@ -42,10 +42,10 @@ export function OrdersPage() {
               <li key={order.id}>
                 <Link
                   to={`/orders/${order.id}`}
-                  className="flex items-center gap-4 rounded-md bg-raised p-4 hover:bg-surface"
+                  className="flex items-center gap-4 rounded-sm border border-line bg-deep p-4 transition-colors hover:border-accent/70"
                 >
                   {order.cover_image_url ? (
-                    <img src={order.cover_image_url} alt="" className="hidden aspect-[460/215] w-28 rounded-sm object-cover sm:block" />
+                    <img src={order.cover_image_url} alt="" loading="lazy" decoding="async" className="hidden aspect-[460/215] w-28 rounded-sm object-cover sm:block" />
                   ) : (
                     <div className="hidden aspect-[460/215] w-28 rounded-sm bg-surface sm:block" />
                   )}

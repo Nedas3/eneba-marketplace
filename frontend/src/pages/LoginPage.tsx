@@ -70,7 +70,7 @@ export function LoginPage() {
         <ServerWakeNotice loading={submitting} />
       </form>
 
-      <p className="rounded-md bg-raised px-3 py-2 text-xs text-muted">
+      <p className="rounded-sm border border-line bg-page/40 px-3 py-2 text-xs text-muted">
         Demo account: {DEMO.email} / {DEMO.password}{' '}
         <button
           type="button"

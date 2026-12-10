@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FacetCounts } from '../../lib/types'
+import { Skeleton } from '../Skeleton'
 
 export interface FilterChoice {
   value: string
@@ -18,6 +19,7 @@ export function CheckboxFilter({
   counts,
   onToggle,
   visibleCount = Infinity,
+  placeholderRows = 0,
 }: {
   title: string
   options: FilterChoice[]
@@ -25,6 +27,8 @@ export function CheckboxFilter({
   counts: FacetCounts | undefined
   onToggle: (value: string) => void
   visibleCount?: number
+  /** Rows to hold the box's usual height while its options load, so nothing below jumps. */
+  placeholderRows?: number
 }) {
   const [expanded, setExpanded] = useState(false)
   const shown = expanded
@@ -33,9 +37,16 @@ export function CheckboxFilter({
 
   return (
     // The box wraps the fieldset: a fieldset draws its legend on its own top edge.
-    <div className="rounded-sm bg-white/5 p-4">
+    <div className="rounded-sm bg-deep/40 p-4">
       <fieldset className="space-y-1">
         <legend className="mb-2 text-sm font-bold">{title}</legend>
+
+        {options.length === 0 &&
+          Array.from({ length: placeholderRows }, (_, i) => (
+            <div key={i} aria-hidden className="flex min-h-11 items-center lg:min-h-8">
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          ))}
 
         {shown.map((option) => {
           const checked = selected.includes(option.value)

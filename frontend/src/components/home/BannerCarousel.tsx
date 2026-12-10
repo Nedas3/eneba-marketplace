@@ -56,7 +56,13 @@ function Carousel({ title, banners }: { title: string; banners: Banner[] }) {
           inert={i !== index}
           className={cn('absolute inset-0 transition-opacity duration-700', i === index ? 'opacity-100' : 'opacity-0')}
         >
-          <img src={banner.image_url} alt="" className="size-full object-cover" />
+          {/* The first slide is usually the largest thing on screen: fetch it first. */}
+          <img
+            src={banner.image_url}
+            alt=""
+            fetchPriority={i === 0 ? 'high' : 'low'}
+            className="size-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-r from-deep via-deep/60 to-transparent" />
           {/* From sm up the ‹ arrow is visible (12–52 px from the left), so the text starts at 64 px. */}
           <div className="absolute inset-y-0 left-0 flex max-w-xl flex-col justify-center gap-3 p-6 sm:py-10 sm:pr-10 sm:pl-16">

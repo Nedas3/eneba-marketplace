@@ -14,6 +14,7 @@ export function Gallery({ name, cover, screenshots }: { name: string; cover: str
       <img
         src={images[index]}
         alt={index === 0 ? `${name} cover` : `${name} screenshot ${index}`}
+        fetchPriority="high"
         className="aspect-video w-full rounded-md bg-deep object-contain"
       />
       {images.length > 1 && (

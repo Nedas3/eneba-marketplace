@@ -6,7 +6,7 @@ export function CartNotices() {
   if (notices.length === 0) return null
 
   return (
-    <div role="status" className="mb-6 flex items-start gap-4 rounded-md bg-raised px-4 py-3 text-sm">
+    <div role="status" className="mb-6 flex items-start gap-4 rounded-sm border border-line bg-deep px-4 py-3 text-sm">
       <div className="flex-1 space-y-1">
         <p className="font-bold">Some items from your cart couldn't be added</p>
         <ul className="list-disc pl-5 text-muted">

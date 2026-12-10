@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { CATEGORIES } from '../lib/categories'
 import { CategoryNav } from './CategoryNav'
@@ -12,6 +13,12 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       {/* New pages start at the top; Back returns to the previous scroll position. */}
       <ScrollRestoration />
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-sm bg-accent font-bold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-4 focus:py-3"
+      >
+        Skip to content
+      </a>
       <header className="bg-surface shadow-card">
         {/* On phones the search box wraps onto its own row under the logo. */}
         <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3 sm:py-4">
@@ -29,10 +36,13 @@ export function Layout() {
         <CategoryNav />
       </header>
 
-      <main className="flex-1 py-8">
+      <main id="main" tabIndex={-1} className="min-h-screen flex-1 py-8">
         <Container>
           <CartNotices />
-          <Outlet />
+          {/* While a page's file downloads (usually a fraction of a second). */}
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
         </Container>
       </main>
 
@@ -80,5 +90,15 @@ function FooterLinks({ title, links }: { title: string; links: readonly { label:
         ))}
       </ul>
     </nav>
+  )
+}
+
+function PageLoading() {
+  return (
+    <div className="min-h-[60vh]">
+      <p role="status" className="sr-only">
+        Loading…
+      </p>
+    </div>
   )
 }
