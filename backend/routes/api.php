@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlockController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\HomepageController;
@@ -29,6 +30,9 @@ Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
     Route::delete('/items/{offerId}', [CartController::class, 'destroy'])->whereNumber('offerId');
     Route::post('/merge', [CartController::class, 'merge']);
 });
+
+// Checkout: turns the cart into an unpaid order and holds its keys (see CheckoutService).
+Route::post('/checkout', CheckoutController::class)->middleware(['auth:sanctum', 'throttle:20,1']);
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product:slug}', [ProductController::class, 'show']);

@@ -21,15 +21,15 @@ class HomepageTest extends TestCase
 
     public function test_layout_lists_active_blocks_in_order_with_their_endpoints(): void
     {
-        $this->block(HomepageBlockType::Deals, 'Top deals', position: 2, config: ['limit' => 8]);
-        $this->block(HomepageBlockType::Banners, 'Featured', position: 1);
+        $deals = $this->block(HomepageBlockType::Deals, 'Top deals', position: 2, config: ['limit' => 8]);
+        $banners = $this->block(HomepageBlockType::Banners, 'Featured', position: 1);
         $this->block(HomepageBlockType::NewReleases, 'New releases', position: 3, active: false);
 
         $this->getJson('/api/homepage')
             ->assertOk()
             ->assertExactJson(['data' => [
-                ['id' => 2, 'type' => 'banners', 'title' => 'Featured', 'endpoint' => '/api/blocks/banners'],
-                ['id' => 1, 'type' => 'deals', 'title' => 'Top deals', 'endpoint' => '/api/blocks/deals?limit=8'],
+                ['id' => $banners->id, 'type' => 'banners', 'title' => 'Featured', 'endpoint' => '/api/blocks/banners'],
+                ['id' => $deals->id, 'type' => 'deals', 'title' => 'Top deals', 'endpoint' => '/api/blocks/deals?limit=8'],
             ]]);
     }
 
