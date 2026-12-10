@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { cartErrorMessage, useCart } from '../../lib/cartContext'
 import { MAX_GUEST_LINES, MAX_QUANTITY, type OfferSnapshot } from '../../lib/guestCart'
+import { cn } from '../../lib/cn'
 import { Button } from '../Button'
 
 type State = { kind: 'idle' | 'adding' | 'added' } | { kind: 'message'; text: string }
 
 /** Adds one key of an offer (or one more if it's already in the cart). */
-export function AddToCartButton({ offer }: { offer: OfferSnapshot }) {
+/** `wide`: fills its container (product page buy panel). */
+export function AddToCartButton({ offer, wide = false }: { offer: OfferSnapshot; wide?: boolean }) {
   const cart = useCart()
   const [state, setState] = useState<State>({ kind: 'idle' })
 
@@ -37,14 +39,14 @@ export function AddToCartButton({ offer }: { offer: OfferSnapshot }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-3">
+    <div className={cn('flex flex-col gap-1', wide ? 'items-stretch' : 'items-end')}>
+      <div className={cn('flex items-center gap-3', wide && 'flex-row-reverse')}>
         {state.kind === 'added' && (
-          <Link to="/cart" className="text-sm font-medium text-accent hover:underline">
+          <Link to="/cart" className="flex h-11 items-center text-sm font-medium text-accent hover:underline">
             View cart
           </Link>
         )}
-        <Button onClick={add} disabled={cart.status !== 'ready' || state.kind === 'adding'} className="w-32">
+        <Button onClick={add} disabled={cart.status !== 'ready' || state.kind === 'adding'} className={wide ? 'flex-1' : 'w-32'}>
           {state.kind === 'adding' ? 'Adding…' : state.kind === 'added' ? 'Added ✓' : 'Add to cart'}
         </Button>
       </div>

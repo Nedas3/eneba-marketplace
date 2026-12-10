@@ -23,7 +23,7 @@ export function ProductRow({ block, seeAllHref }: { block: HomepageBlock; seeAll
   return (
     <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex items-center gap-4">
-        <h2 id={headingId} className="text-xl font-bold">
+        <h2 id={headingId} className="text-2xl font-bold">
           {block.title}
         </h2>
         <Link to={seeAllHref} className="flex h-11 items-center px-1 text-sm font-medium text-accent hover:underline">

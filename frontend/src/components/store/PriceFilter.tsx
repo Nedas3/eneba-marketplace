@@ -43,7 +43,7 @@ export function PriceFilter({
     'h-11 w-full min-w-0 rounded-md bg-black/20 px-3 text-sm shadow-[inset_0_1px_3px_var(--color-deep)] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent'
 
   return (
-    <form onSubmit={onSubmit} className="space-y-2">
+    <form onSubmit={onSubmit} className="space-y-2 rounded-sm bg-white/5 p-4">
       <p className="text-sm font-bold">Price range (EUR)</p>
       <div className="flex items-center gap-2">
         <input

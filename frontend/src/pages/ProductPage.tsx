@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { DiscountBadge } from '../components/DiscountBadge'
-import { Price } from '../components/Price'
 import { ProductCard } from '../components/ProductCard'
 import { ServerWakeNotice } from '../components/ServerWakeNotice'
 import { Skeleton } from '../components/Skeleton'
 import { Description } from '../components/product/Description'
 import { Gallery } from '../components/product/Gallery'
+import { KeyFacts } from '../components/product/KeyFacts'
 import { OfferList } from '../components/product/OfferList'
+import { AddToCartButton } from '../components/cart/AddToCartButton'
 import { ApiError } from '../lib/api'
 import { useProduct, useTypeLabel } from '../lib/catalog'
-import { formatDate } from '../lib/format'
+import { formatDate, formatPrice } from '../lib/format'
+import { bestOffer, offerSnapshot } from '../lib/offerSnapshot'
 import type { ProductDetail } from '../lib/types'
 
 export function ProductPage() {
@@ -52,15 +54,20 @@ export function ProductPage() {
 
 function ProductView({ product }: { product: ProductDetail }) {
   const typeLabel = useTypeLabel(product.type)
+  const best = bestOffer(product.offers)
 
   return (
     <article className="space-y-10">
       <title>{`${product.name} | playkeys`}</title>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
+        {/* Phones: gallery, buy panel, facts. Wider: the panel spans both rows on the right. */}
         <Gallery name={product.name} cover={product.cover_image_url} screenshots={product.screenshots} />
 
-        <aside className="space-y-4 self-start rounded-md bg-deep p-6 shadow-card">
+        <aside
+          aria-label="Buy"
+          className="space-y-4 self-start rounded-sm bg-deep p-6 shadow-card lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
           <p className="text-xs font-medium tracking-wide text-muted uppercase">{typeLabel}</p>
           <h1 className="text-2xl leading-tight font-bold">{product.name}</h1>
           {product.parent && (
@@ -73,30 +80,46 @@ function ProductView({ product }: { product: ProductDetail }) {
           )}
           {product.short_description && <p className="text-sm leading-6 text-muted">{product.short_description}</p>}
 
-          <div className="border-t border-line pt-4">
-            {product.lowest_price_cents === null ? (
-              <p className="text-lg font-bold text-muted">Out of stock</p>
-            ) : (
+          <div className="space-y-3 border-t border-line pt-4">
+            {best ? (
               <>
-                <p className="flex items-center gap-2 text-xs text-muted">
-                  From {product.offers.length} {product.offers.length === 1 ? 'seller' : 'sellers'}
-                  <DiscountBadge percent={product.discount_percent} />
-                </p>
-                <Price cents={product.lowest_price_cents} retailCents={product.retail_price_cents} className="mt-1" />
-                <a
-                  href="#offers"
-                  className="mt-4 flex h-11 items-center justify-center rounded-md bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover"
-                >
-                  Compare offers
-                </a>
+                <p className="text-xs font-bold tracking-wide text-accent uppercase">Best offer</p>
+                <div>
+                  <p className="text-3xl font-bold">{formatPrice(best.price_cents)}</p>
+                  {product.retail_price_cents > best.price_cents && (
+                    <p className="flex items-baseline gap-1.5 text-xs text-muted">
+                      Retail <s>{formatPrice(product.retail_price_cents)}</s>
+                      <DiscountBadge percent={product.discount_percent} />
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-muted">
+                    Sold by <span className="font-medium text-text">{best.seller.name}</span> ·{' '}
+                    {best.platform.name} · {best.region.name}
+                  </p>
+                </div>
+                <AddToCartButton offer={offerSnapshot(product, best)} wide />
+                {product.offers.length > 1 && (
+                  <a
+                    href="#offers"
+                    className="flex h-11 items-center justify-center rounded-sm bg-surface text-sm font-medium text-accent hover:bg-raised"
+                  >
+                    Compare all {product.offers.length} offers
+                  </a>
+                )}
               </>
+            ) : (
+              <p className="text-lg font-bold text-muted">Out of stock</p>
             )}
           </div>
         </aside>
+        {product.offers.length > 0 && <KeyFacts offers={product.offers} />}
       </div>
 
       <section id="offers" className="scroll-mt-4 space-y-4">
-        <h2 className="text-xl font-bold">Offers</h2>
+        <h2 className="text-2xl font-bold">
+          {product.offers.length > 0 && <span className="text-success">{product.offers.length}</span>}{' '}
+          {product.offers.length === 1 ? 'offer' : 'offers'}
+        </h2>
         {product.offers.length > 0 ? (
           <OfferList product={product} offers={product.offers} />
         ) : (

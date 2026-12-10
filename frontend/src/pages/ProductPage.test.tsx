@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiGet } from '../lib/api'
 import { AuthProvider } from '../lib/AuthProvider'
 import { CartProvider } from '../lib/CartProvider'
+import { getGuestCart } from '../lib/guestCart'
 import type { Offer, ProductDetail } from '../lib/types'
 import { ProductPage } from './ProductPage'
 
@@ -135,8 +136,17 @@ describe('ProductPage', () => {
     renderProduct('/product/elden-ring')
 
     expect(await screen.findByRole('heading', { name: 'ELDEN RING', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('From 3 sellers')).toBeInTheDocument()
-    expect(screen.getAllByText('€19.99')).toHaveLength(2) // price panel + cheapest offer
+    const panel = within(screen.getByRole('complementary', { name: 'Buy' }))
+    expect(panel.getByText('Best offer')).toBeInTheDocument()
+    expect(panel.getByText('€19.99')).toBeInTheDocument()
+    expect(panel.getByText('NordicKeys')).toBeInTheDocument()
+    expect(panel.getByRole('link', { name: 'Compare all 3 offers' })).toHaveAttribute('href', '#offers')
+    expect(screen.getAllByText('€19.99')).toHaveLength(2) // buy panel + cheapest offer row
+    expect(screen.getByRole('heading', { name: '3 offers' })).toBeInTheDocument()
+
+    const facts = within(screen.getByRole('list', { name: 'Key facts' }))
+    expect(facts.getByText('Activate on PlayStation, Steam')).toBeInTheDocument()
+    expect(facts.getByText(/^Europe, Global/)).toBeInTheDocument()
 
     const rows = offerRows()
     expect(rows).toHaveLength(3)
@@ -146,6 +156,18 @@ describe('ProductPage', () => {
     expect(rows[0]).toHaveTextContent('Best price')
     expect(rows[2]).toHaveTextContent('Only 2 left')
     expect(screen.getByText('25 Feb 2022')).toBeInTheDocument()
+  })
+
+  it('adds the best offer from the buy panel', async () => {
+    localStorage.clear()
+    const user = renderProduct('/product/elden-ring')
+    const panel = within(await screen.findByRole('complementary', { name: 'Buy' }))
+
+    await user.click(panel.getByRole('button', { name: 'Add to cart' }))
+
+    expect(await panel.findByRole('button', { name: 'Added ✓' })).toBeInTheDocument()
+    expect(getGuestCart().map((line) => [line.offer_id, line.quantity])).toEqual([[10, 1]])
+    localStorage.clear()
   })
 
   it('filters offers by platform and keeps the choice in the URL', async () => {
@@ -190,6 +212,8 @@ describe('ProductPage', () => {
     renderProduct('/product/sold-out')
 
     expect(await screen.findByText('Out of stock')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add to cart' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Key facts' })).not.toBeInTheDocument()
     expect(screen.getByText('No seller has keys for this product right now.')).toBeInTheDocument()
   })
 

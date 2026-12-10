@@ -32,41 +32,44 @@ export function CheckboxFilter({
     : options.filter((option, index) => index < visibleCount || selected.includes(option.value))
 
   return (
-    <fieldset className="space-y-1">
-      <legend className="mb-2 text-sm font-bold">{title}</legend>
+    // The box wraps the fieldset: a fieldset draws its legend on its own top edge.
+    <div className="rounded-sm bg-white/5 p-4">
+      <fieldset className="space-y-1">
+        <legend className="mb-2 text-sm font-bold">{title}</legend>
 
-      {shown.map((option) => {
-        const checked = selected.includes(option.value)
-        const count = counts?.[option.value] ?? 0
-        const disabled = counts !== undefined && count === 0 && !checked
+        {shown.map((option) => {
+          const checked = selected.includes(option.value)
+          const count = counts?.[option.value] ?? 0
+          const disabled = counts !== undefined && count === 0 && !checked
 
-        return (
-          <label
-            key={option.value}
-            className={`flex items-center gap-2 py-1 text-sm ${disabled ? 'cursor-not-allowed text-muted/50' : 'cursor-pointer hover:text-accent'}`}
+          return (
+            <label
+              key={option.value}
+              className={`flex min-h-11 items-center gap-2 py-1 text-sm lg:min-h-8 ${disabled ? 'cursor-not-allowed text-muted/50' : 'cursor-pointer hover:text-accent'}`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={disabled}
+                onChange={() => onToggle(option.value)}
+                className="size-4 accent-accent"
+              />
+              <span className="flex-1">{option.label}</span>
+              {counts !== undefined && <span className="text-xs text-muted">{count}</span>}
+            </label>
+          )
+        })}
+
+        {options.length > visibleCount && (
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="flex min-h-11 items-center text-xs font-medium text-accent hover:underline lg:min-h-8"
           >
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={disabled}
-              onChange={() => onToggle(option.value)}
-              className="size-4 accent-accent"
-            />
-            <span className="flex-1">{option.label}</span>
-            {counts !== undefined && <span className="text-xs text-muted">{count}</span>}
-          </label>
-        )
-      })}
-
-      {options.length > visibleCount && (
-        <button
-          type="button"
-          onClick={() => setExpanded(!expanded)}
-          className="pt-1 text-xs font-medium text-accent hover:underline"
-        >
-          {expanded ? 'Show less' : `Show all ${options.length}`}
-        </button>
-      )}
-    </fieldset>
+            {expanded ? 'Show less' : `Show all ${options.length}`}
+          </button>
+        )}
+      </fieldset>
+    </div>
   )
 }

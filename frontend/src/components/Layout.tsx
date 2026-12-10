@@ -1,4 +1,6 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { CATEGORIES } from '../lib/categories'
+import { CategoryNav } from './CategoryNav'
 import { Container } from './Container'
 import { SearchBox } from './SearchBox'
 import { AccountNav } from './auth/AccountNav'
@@ -12,24 +14,19 @@ export function Layout() {
       <ScrollRestoration />
       <header className="bg-surface shadow-card">
         {/* On phones the search box wraps onto its own row under the logo. */}
-        <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
+        <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-3 sm:py-4">
           <Link to="/" className="flex h-11 items-center text-2xl font-bold tracking-tight">
             playkeys<span className="text-accent">.</span>
           </Link>
-          <NavLink
-            to="/store"
-            className={({ isActive }) => `flex h-11 items-center text-sm font-bold hover:text-accent ${isActive ? 'text-accent' : ''}`}
-          >
-            Store
-          </NavLink>
-          <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xl sm:flex-1">
+          <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
             <SearchBox />
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1 sm:ml-0">
             <CartLink />
             <AccountNav />
           </div>
         </Container>
+        <CategoryNav />
       </header>
 
       <main className="flex-1 py-8">
@@ -39,12 +36,49 @@ export function Layout() {
         </Container>
       </main>
 
-      <footer className="border-t border-line bg-deep py-6 text-center text-xs text-muted">
-        <Container className="space-y-1">
-          <p>Demo project for the Eneba internship: not affiliated with Eneba, no real payments or keys.</p>
-          <p>Game names, descriptions and images come from the public Steam store.</p>
+      <footer className="border-t border-line bg-deep pt-10 pb-6 text-sm text-muted">
+        <Container className="space-y-8">
+          <div className="grid gap-8 sm:grid-cols-[2fr_1fr_1fr]">
+            <div className="space-y-2">
+              <Link to="/" className="inline-block text-xl font-bold text-text">
+                playkeys<span className="text-accent">.</span>
+              </Link>
+              <p className="max-w-sm">
+                Demo project for the Eneba internship: not affiliated with Eneba, no real payments or keys.
+              </p>
+            </div>
+            <FooterLinks title="Store" links={CATEGORIES} />
+            <FooterLinks
+              title="Your account"
+              links={[
+                { label: 'Cart', to: '/cart' },
+                { label: 'Orders', to: '/orders' },
+                { label: 'Account', to: '/account' },
+              ]}
+            />
+          </div>
+          <p className="border-t border-line pt-6 text-xs">
+            Game names, descriptions and images come from the public Steam store.
+          </p>
         </Container>
       </footer>
     </div>
+  )
+}
+
+function FooterLinks({ title, links }: { title: string; links: readonly { label: string; to: string }[] }) {
+  return (
+    <nav aria-label={`${title} links`}>
+      <h2 className="mb-2 text-xs font-bold tracking-wide text-text uppercase">{title}</h2>
+      <ul>
+        {links.map((link) => (
+          <li key={link.to}>
+            <Link to={link.to} className="flex h-11 items-center hover:text-accent sm:h-8">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }

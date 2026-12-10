@@ -1,10 +1,6 @@
-/** Red "-45%" label; renders nothing without a discount. */
+/** Green "-45%" next to the old price; renders nothing without a discount. */
 export function DiscountBadge({ percent }: { percent: number }) {
   if (percent <= 0) return null
 
-  return (
-    <span className="rounded-sm bg-danger px-1.5 py-0.5 text-xs leading-none font-bold text-text">
-      -{percent}%
-    </span>
-  )
+  return <span className="text-xs font-bold text-success">-{percent}%</span>
 }
