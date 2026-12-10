@@ -73,6 +73,15 @@ export async function apiRequest<T>(
   return data as T
 }
 
+/**
+ * Called once when the app starts. The API (Render) and the database (Neon)
+ * both sleep when idle; this request starts waking them while the visitor is
+ * still looking at the first page. Errors don't matter here.
+ */
+export function warmUpApi(): void {
+  fetch(`${API_URL}/api/health`, { headers: { Accept: 'application/json' } }).catch(() => {})
+}
+
 /** GET shortcut used by the catalog hooks. */
 export function apiGet<T>(path: string, init?: { signal?: AbortSignal }): Promise<T> {
   return apiRequest<T>(path, { signal: init?.signal })

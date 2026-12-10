@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from '../../lib/api'
 import { AuthProvider } from '../../lib/AuthProvider'
@@ -184,5 +185,25 @@ describe('accounts', () => {
 
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('explains a slow login on a sleeping server', async () => {
+    mockApi.mockImplementation(((path: string) =>
+      path === '/auth/login' ? new Promise(() => {}) : fakeApi(path)) as typeof apiRequest)
+    const { user } = renderApp('/login')
+
+    await user.click(await screen.findByRole('button', { name: 'Fill in' }))
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      await user.click(screen.getByRole('button', { name: 'Log in' }))
+      expect(screen.queryByText(/Waking up the server/)).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(3000))
+
+      expect(screen.getByRole('status')).toHaveTextContent('Waking up the server')
+      expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

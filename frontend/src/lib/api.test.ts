@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiRequest, setAuthToken, setUnauthorizedHandler } from './api'
+import { ApiError, apiRequest, setAuthToken, setUnauthorizedHandler, warmUpApi } from './api'
 
 const fetchMock = vi.fn()
 
@@ -59,5 +59,23 @@ describe('apiRequest', () => {
   it('handles empty 204 responses', async () => {
     respond(204, null)
     await expect(apiRequest('/auth/logout', { method: 'POST' })).resolves.toBeNull()
+  })
+
+  it('sends extra headers such as Idempotency-Key', async () => {
+    respond(201, { ok: true })
+
+    await apiRequest('/checkout', { method: 'POST', body: {}, headers: { 'Idempotency-Key': 'attempt-1234' } })
+
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'Idempotency-Key': 'attempt-1234', Accept: 'application/json' })
+  })
+
+  it('wakes the API once at start-up and ignores failures', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    expect(() => warmUpApi()).not.toThrow()
+    await Promise.resolve()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/health$/)
   })
 })

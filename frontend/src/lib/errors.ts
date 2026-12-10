@@ -8,3 +8,10 @@ export function describeError(error: unknown): { fields: Record<string, string>;
   }
   return { fields: {}, form: 'Could not reach the server. Please try again.' }
 }
+
+/** The messages browsers use when a dynamically imported file can't be loaded. */
+export function isChunkLoadError(error: Error): boolean {
+  return /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
+    error.message,
+  )
+}

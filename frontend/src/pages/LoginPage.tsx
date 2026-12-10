@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
+import { ServerWakeNotice } from '../components/ServerWakeNotice'
 import { TextField } from '../components/TextField'
 import { AuthCard, FormError } from '../components/auth/AuthCard'
 import { useAuth } from '../lib/authContext'
@@ -66,6 +67,7 @@ export function LoginPage() {
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
+        <ServerWakeNotice loading={submitting} />
       </form>
 
       <p className="rounded-md bg-raised px-3 py-2 text-xs text-muted">

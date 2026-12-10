@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Button } from '../components/Button'
+import { ServerWakeNotice } from '../components/ServerWakeNotice'
 import { TextField } from '../components/TextField'
 import { AuthCard, FormError } from '../components/auth/AuthCard'
 import { useAuth, type RegisterInput } from '../lib/authContext'
@@ -67,6 +68,7 @@ export function RegisterPage() {
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
         </Button>
+        <ServerWakeNotice loading={submitting} />
       </form>
 
       <p className="text-sm text-muted">
