@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlockController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\FilterController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\HomepageController;
@@ -19,6 +20,14 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
     });
+});
+
+// Cart of the signed-in user. Offer ids must be numbers, so anything else is a plain 404.
+Route::middleware('auth:sanctum')->prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'show']);
+    Route::put('/items/{offer}', [CartController::class, 'update'])->whereNumber('offer');
+    Route::delete('/items/{offerId}', [CartController::class, 'destroy'])->whereNumber('offerId');
+    Route::post('/merge', [CartController::class, 'merge']);
 });
 
 Route::get('/products', [ProductController::class, 'index']);
