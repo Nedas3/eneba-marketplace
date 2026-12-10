@@ -1,7 +1,11 @@
 import { useSearchParams } from 'react-router'
 import { cn } from '../../lib/cn'
 import { formatPrice } from '../../lib/format'
-import type { NamedRef, Offer } from '../../lib/types'
+import type { NamedRef, Offer, ProductDetail } from '../../lib/types'
+import { AddToCartButton } from '../cart/AddToCartButton'
+
+/** The product fields a cart line keeps a copy of. */
+type CartProduct = Pick<ProductDetail, 'slug' | 'name' | 'type' | 'cover_image_url'>
 
 /** Below this many keys the offer says "Only N left". */
 const LOW_STOCK = 3
@@ -10,7 +14,7 @@ const LOW_STOCK = 3
  * Every seller's offer, cheapest first, with platform/region choice. The choice
  * is kept in the URL (?platform=steam&region=europe) like the store filters.
  */
-export function OfferList({ offers }: { offers: Offer[] }) {
+export function OfferList({ product, offers }: { product: CartProduct; offers: Offer[] }) {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const platforms = unique(offers.map((offer) => offer.platform))
@@ -41,7 +45,7 @@ export function OfferList({ offers }: { offers: Offer[] }) {
       ) : (
         <ul className="space-y-2" aria-label="Offers">
           {shown.map((offer, index) => (
-            <OfferRow key={offer.id} offer={offer} best={index === 0} />
+            <OfferRow key={offer.id} product={product} offer={offer} best={index === 0} />
           ))}
         </ul>
       )}
@@ -49,7 +53,7 @@ export function OfferList({ offers }: { offers: Offer[] }) {
   )
 }
 
-function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
+function OfferRow({ product, offer, best }: { product: CartProduct; offer: Offer; best: boolean }) {
   return (
     <li className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md bg-raised px-4 py-3">
       <div className="min-w-40 flex-1">
@@ -72,6 +76,17 @@ function OfferRow({ offer, best }: { offer: Offer; best: boolean }) {
         {offer.stock <= LOW_STOCK ? `Only ${offer.stock} left` : 'In stock'}
       </p>
       <p className="w-24 text-right text-xl font-bold">{formatPrice(offer.price_cents)}</p>
+      <AddToCartButton
+        offer={{
+          offer_id: offer.id,
+          price_cents: offer.price_cents,
+          stock: offer.stock,
+          product: { slug: product.slug, name: product.name, type: product.type, cover_image_url: product.cover_image_url },
+          seller: { name: offer.seller.name, rating: offer.seller.rating },
+          platform: offer.platform,
+          region: offer.region,
+        }}
+      />
     </li>
   )
 }

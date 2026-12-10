@@ -2,6 +2,8 @@ import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Container } from './Container'
 import { SearchBox } from './SearchBox'
 import { AccountNav } from './auth/AccountNav'
+import { CartLink } from './cart/CartLink'
+import { CartNotices } from './cart/CartNotices'
 
 export function Layout() {
   return (
@@ -23,7 +25,8 @@ export function Layout() {
           <div className="order-last w-full sm:order-none sm:w-auto sm:max-w-xl sm:flex-1">
             <SearchBox />
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <CartLink />
             <AccountNav />
           </div>
         </Container>
@@ -31,6 +34,7 @@ export function Layout() {
 
       <main className="flex-1 py-8">
         <Container>
+          <CartNotices />
           <Outlet />
         </Container>
       </main>

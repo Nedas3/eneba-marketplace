@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiGet } from '../lib/api'
+import { AuthProvider } from '../lib/AuthProvider'
+import { CartProvider } from '../lib/CartProvider'
 import type { Offer, ProductDetail } from '../lib/types'
 import { ProductPage } from './ProductPage'
 
@@ -111,7 +113,11 @@ function renderProduct(url: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <CartProvider>
+          <RouterProvider router={router} />
+        </CartProvider>
+      </AuthProvider>
     </QueryClientProvider>,
   )
   return userEvent.setup()

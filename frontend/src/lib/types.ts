@@ -93,3 +93,32 @@ export interface ProductDetail {
   /** Cheapest first. */
   offers: Offer[]
 }
+
+/** GET /api/cart line. available = the offer still has enough keys for this quantity. */
+export interface CartLine {
+  offer_id: number
+  quantity: number
+  price_cents: number
+  line_total_cents: number
+  stock: number
+  available: boolean
+  product: { slug: string; name: string; type: ProductType; cover_image_url: string | null }
+  seller: { name: string; rating: number }
+  platform: NamedRef
+  region: NamedRef
+}
+
+/** GET /api/cart. count = number of keys; total_cents only counts available lines. */
+export interface Cart {
+  items: CartLine[]
+  count: number
+  total_cents: number
+}
+
+export type CartSkipReason = 'not_found' | 'sold_out'
+
+/** POST /api/cart/merge */
+export interface CartMergeResponse {
+  data: Cart
+  skipped: { offer_id: number; reason: CartSkipReason }[]
+}

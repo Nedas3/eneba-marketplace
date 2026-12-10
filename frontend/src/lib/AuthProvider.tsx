@@ -36,7 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // storage blocked: the login lasts until the tab closes
       }
       setToken(next)
-      if (!next) queryClient.removeQueries({ queryKey: ['me'] })
+      if (!next) {
+        queryClient.removeQueries({ queryKey: ['me'] })
+        queryClient.removeQueries({ queryKey: ['cart'] })
+      }
     },
     [queryClient],
   )

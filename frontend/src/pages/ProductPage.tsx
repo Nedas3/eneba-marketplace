@@ -98,7 +98,7 @@ function ProductView({ product }: { product: ProductDetail }) {
       <section id="offers" className="scroll-mt-4 space-y-4">
         <h2 className="text-xl font-bold">Offers</h2>
         {product.offers.length > 0 ? (
-          <OfferList offers={product.offers} />
+          <OfferList product={product} offers={product.offers} />
         ) : (
           <p className="rounded-md bg-raised px-4 py-3 text-sm">No seller has keys for this product right now.</p>
         )}
