@@ -81,6 +81,29 @@ class CheckoutTest extends TestCase
         $this->assertSame(2, $offer->keys()->whereNotNull('order_item_id')->count());
     }
 
+    public function test_the_same_idempotency_key_with_a_different_body_is_refused(): void
+    {
+        Sanctum::actingAs($this->user);
+        $offer = $this->offer(price: 1000, keys: 5);
+        $this->toCart($offer, 2);
+        $sent = $this->reviewed();
+        $this->checkout($sent, key: 'attempt-1234')->assertCreated();
+
+        $differentQuantity = [['offer_id' => $offer->id, 'quantity' => 1, 'price_cents' => 1000]];
+        $differentPrice = [['offer_id' => $offer->id, 'quantity' => 2, 'price_cents' => 999]];
+        $extraItem = [...$sent, ['offer_id' => $this->offer()->id, 'quantity' => 1, 'price_cents' => 1000]];
+
+        foreach ([$differentQuantity, $differentPrice, $extraItem] as $body) {
+            $this->checkout($body, key: 'attempt-1234')
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.idempotency_key.0', 'This Idempotency-Key was already used for a different checkout. Start a new attempt.');
+        }
+
+        $this->checkout($sent, key: 'attempt-1234')->assertOk();
+        $this->assertSame(1, Order::count());
+        $this->assertSame(2, $offer->keys()->whereNotNull('order_item_id')->count());
+    }
+
     public function test_reports_a_changed_price_and_saves_nothing(): void
     {
         Sanctum::actingAs($this->user);

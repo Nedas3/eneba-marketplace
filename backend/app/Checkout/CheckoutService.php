@@ -9,13 +9,15 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Turns the user's cart into an unpaid order and holds its keys for
  * RESERVATION_MINUTES. Everything happens in one transaction:
  *
  * - One checkout per user at a time (advisory lock), and one order per
- *   Idempotency-Key: a double-click or a retry returns the same order.
+ *   Idempotency-Key: a double-click or a retry returns the same order; the
+ *   same key with a different body is refused (422).
  * - Prices and stock are checked again; if anything differs from what the
  *   user reviewed, nothing is saved and the changes are reported.
  * - Keys are locked with FOR UPDATE SKIP LOCKED, so two buyers never get the
@@ -43,6 +45,8 @@ final class CheckoutService
 
             $existing = $user->orders()->where('idempotency_key', $idempotencyKey)->first();
             if ($existing !== null) {
+                $this->assertSameRequest($existing, $reviewed);
+
                 return ['order' => $existing, 'created' => false];
             }
 
@@ -58,6 +62,29 @@ final class CheckoutService
 
             return ['order' => $this->createOrder($user, $idempotencyKey, $lines, $keys), 'created' => true];
         });
+    }
+
+    /**
+     * A retry must send the same body as the attempt that created the order.
+     * A different body under a used key is a client bug, so it is refused
+     * instead of silently returning an order for other items.
+     *
+     * @param  list<array{offer_id: int, quantity: int, price_cents: int}>  $reviewed
+     */
+    private function assertSameRequest(Order $order, array $reviewed): void
+    {
+        $ordered = $order->items()->orderBy('offer_id')->get(['offer_id', 'quantity', 'unit_price_cents'])
+            ->map(fn ($item) => [(int) $item->offer_id, (int) $item->quantity, (int) $item->unit_price_cents])
+            ->all();
+        $sent = collect($reviewed)->sortBy('offer_id')
+            ->map(fn (array $item) => [$item['offer_id'], $item['quantity'], $item['price_cents']])
+            ->values()->all();
+
+        if ($ordered !== $sent) {
+            throw ValidationException::withMessages([
+                'idempotency_key' => 'This Idempotency-Key was already used for a different checkout. Start a new attempt.',
+            ]);
+        }
     }
 
     /** @return Collection<int, CartItem> */
