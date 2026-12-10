@@ -122,3 +122,44 @@ export interface CartMergeResponse {
   data: Cart
   skipped: { offer_id: number; reason: CartSkipReason }[]
 }
+
+export type OrderStatus = 'pending' | 'fulfilled' | 'failed' | 'expired'
+
+/** A line of an order; names and prices are copies from the time of purchase. */
+export interface OrderLine {
+  id: number
+  offer_id: number | null
+  product: { name: string; slug: string | null; cover_image_url: string | null }
+  seller_name: string
+  platform_name: string
+  region_name: string
+  unit_price_cents: number
+  quantity: number
+  line_total_cents: number
+  /** Only on GET /api/orders/{id} of a paid order. */
+  keys?: { id: number; code: string }[]
+}
+
+/** POST /api/checkout, POST /api/orders/{id}/pay, GET /api/orders/{id} */
+export interface Order {
+  id: number
+  status: OrderStatus
+  total_cents: number
+  created_at: string
+  /** When the key hold ends; only while pending. */
+  expires_at: string | null
+  paid_at: string | null
+  items: OrderLine[]
+}
+
+/** What changed since the user reviewed the cart (409 from POST /api/checkout). */
+export type CheckoutChange =
+  | { type: 'cart_changed' }
+  | { type: 'price_changed'; offer_id: number; product_name: string; old_price_cents: number; new_price_cents: number }
+  | { type: 'out_of_stock'; offer_id: number; product_name: string; requested: number; available: number }
+
+export interface CheckoutConflict {
+  message: string
+  changes: CheckoutChange[]
+  cart: Cart
+}

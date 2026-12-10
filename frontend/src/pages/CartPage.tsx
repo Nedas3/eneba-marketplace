@@ -84,7 +84,7 @@ export function CartPage() {
           {cart.isGuest ? (
             <>
               <Link
-                to={`/login?next=${encodeURIComponent('/cart')}`}
+                to={`/login?next=${encodeURIComponent('/checkout')}`}
                 className="flex h-10 items-center justify-center rounded-md bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover"
               >
                 Log in to check out
@@ -93,10 +93,21 @@ export function CartPage() {
             </>
           ) : (
             <>
-              <Button className="w-full" disabled>
-                Checkout
-              </Button>
-              <p className="text-xs text-muted">Checkout is coming soon.</p>
+              {hasUnavailable ? (
+                <>
+                  <Button className="w-full" disabled>
+                    Checkout
+                  </Button>
+                  <p className="text-xs text-muted">Fix the items marked above first.</p>
+                </>
+              ) : (
+                <Link
+                  to="/checkout"
+                  className="flex h-10 items-center justify-center rounded-md bg-accent text-sm font-bold text-on-accent hover:bg-accent-hover"
+                >
+                  Checkout
+                </Link>
+              )}
             </>
           )}
         </aside>

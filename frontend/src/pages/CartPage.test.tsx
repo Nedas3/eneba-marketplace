@@ -261,7 +261,7 @@ describe('cart', () => {
     expect(cartRow('Hollow Knight')).toHaveTextContent('Sold out')
     expect(cartRow('LootLane')).toHaveTextContent('Only 2 left. Lower the quantity to buy it.')
     expect(screen.getByText("Items that can't be bought aren't included in the total.")).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Log in to check out' })).toHaveAttribute('href', '/login?next=%2Fcart')
+    expect(screen.getByRole('link', { name: 'Log in to check out' })).toHaveAttribute('href', '/login?next=%2Fcheckout')
   })
 
   it('treats a broken stored cart as empty', async () => {
@@ -297,7 +297,7 @@ describe('cart', () => {
     })
     expect(localStorage.getItem(GUEST_CART_KEY)).toBeNull()
     expect(cartLink()).toHaveAccessibleName('Cart, 6 items') // Hades 4 (larger wins) + ELDEN RING 2
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Checkout' })).toHaveAttribute('href', '/checkout')
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByText(/was removed from your cart/)).not.toBeInTheDocument()
