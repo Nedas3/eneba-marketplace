@@ -186,7 +186,13 @@ User decisions: include the hardening step (security headers, random-order CI); 
 
 **Reminder:** run `/export` and save this session to `docs/ai-log/`.
 
-## 2026-12-11 — Session 2 (cont.): Phase 8 (submission) — in progress
+## 2026-12-11 — Session 2 (cont.): Phase 8 (submission) — finished
 
 1. README written (live link, demo account, what to try, scope, architecture and data model diagrams, how the main parts work, API list, tests and CI, running locally, how I used AI, known limitations, credits). Every claim checked against the code or the running API; the check caught four mistakes in the first draft (order status "fulfilled" not "paid", font licence, how filter counts work, an overstated tap-target claim). The user reviewed it and added corrections to "How I used AI".
 2. Repo tidy-up: the build plan and this log copied into `docs/` (Obsidian `[[links]]` and heading spans turned into plain Markdown), default Vite and Laravel READMEs replaced with pointers, everything scanned for secrets and personal details before committing.
+3. Final check: the read-only live check passed 24/24 (desktop and phone) and the API health check answered; on GitHub all README contents links work and both diagrams render (drawn with Mermaid in a headless browser to catch syntax errors). Submission email drafted for the user to send.
+4. Chat history: the final `/export` (80 prompts, the whole session from reading the assignment to the email draft) converted to `docs/ai-log/chat-history.md`: one heading per prompt, the prompt and the answer verbatim in text boxes, a contents list. With the user's approval hidden: the Neon connection string with the old (reset) password, the user's email address (3), the home folder name in paths (40) and a GitHub login name (1). A check confirmed all 9,703 exported lines are in the file unchanged and in order, apart from those replacements.
+5. The two local test servers (API and the headers test server) were stopped.
+
+**Project finished.** Live site, repo with README, build plan, progress log and chat history are ready; the user sends the submission email.
+
